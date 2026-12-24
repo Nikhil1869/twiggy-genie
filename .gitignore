@@ -1,0 +1,13 @@
+.venv/
+.local/
+.env*
+!.env.example
+.vercel/
+node_modules/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+*.zip
+data/
