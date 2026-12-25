@@ -29,6 +29,8 @@
 | THIRD_PARTY_NOTICES.md | Preserves dependency license notices. |
 | DECISIONS.md | Records tradeoffs, failures, corrections and AI assistance. |
 | SLICE1.md | Summarizes this slice and observed checks. |
+| docs/login-desktop.png | Shows the deployed sign-in screen at 1366 × 850. |
+| docs/menu-mobile.png | Shows the deployed restaurant menu at 390 × 844. |
 
 ## Local evidence
 
@@ -41,4 +43,23 @@
 
 - The dedicated PostgreSQL 17 project in Singapore uses the Free organization plan with a 0.25–0.5 CU compute range and the plan's default idle suspension.
 - Seeded over the direct connection. An independent database query returned 120 restaurants, six cities, nine closures, 3,000 dishes, 430 zero-spice rows, 25 R001 dishes and a ₹272 D2114 price.
-- FastAPI running locally with the pooled Neon connection passed the SDK smoke checks and the Inspector R001 menu check. This verifies the database path. Vercel production access after idle and hosted Inspector verification are still pending.
+- FastAPI running locally with the pooled Neon connection passed the SDK smoke checks and the Inspector R001 menu check.
+
+## Production checks on 25 December 2026
+
+[Live site](https://twiggy-genie-red-chi.vercel.app/) · [Deployed code](https://github.com/Nikhil1869/twiggy-genie/tree/b29a9db) · [Desktop](docs/login-desktop.png) · [Mobile](docs/menu-mobile.png)
+
+Vercel reported an active Hobby team with no trial. Neon reported Free. The build ran from an archive of the committed source. Only the pooled database URL was configured as a production secret. No Groq request, trial, payment details or paid upgrade were used.
+
+| Exercise | Observed outcome |
+|---|---|
+| Signed-out GET / | HTTP 200 with HTML |
+| Anonymous POST /mcp | HTTP 401 with Twiggy's JSON bearer requirement |
+| POST /api/eval/token | HTTP 200 with a token and no additional profile setup |
+| Official Python MCP client | Both tools had input and output schemas. Search included R085. R001 returned 25 dishes beginning with D0001. |
+| Concurrent authenticated tools | Bengaluru and Pune profiles each received only their own city's results. |
+| Inspector CLI 2.13.0 over Streamable HTTP | get_menu returned Chaat Hub 1 with 25 dishes at /mcp. |
+| Chrome desktop and mobile | Creation, search, menu, budget change, logout, sign-in and saved budget verification passed on both viewport sizes. |
+| After automatic suspension | Neon reported idle at 07:40:30 UTC. A fresh signed-out POST /api/eval/token returned HTTP 200 in 1,900 ms with redirects disabled. Inspector then used that token at the exact /mcp URL and returned the 25 R001 dishes starting with D0001 in 2,231 ms including CLI startup. |
+
+The post-idle timings are single client-side observations. They include network time. Neon suspension was observed, while the Vercel function's cold-start status is unknown. This evidence covers the first two tools and the catalogue only. No official end-to-end intent score, account invoice or future uptime is claimed.

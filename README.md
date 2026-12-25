@@ -1,6 +1,20 @@
 # Twiggy Genie
 
+[Open the demo](https://twiggy-genie-red-chi.vercel.app/) · [Verification and file guide](SLICE1.md) · [Engineering decisions](DECISIONS.md)
+
 Slice 1 provides a PostgreSQL-backed catalogue, user profiles and two authenticated MCP tools. Use only synthetic demo data. Checkout, chat, order tracking, model usage and official intent evaluation belong to later slices.
+
+## Try the deployed service
+
+1. Send the sample profile below to `POST https://twiggy-genie-red-chi.vercel.app/api/eval/token`. No website signup is required.
+2. In MCP Inspector, choose Streamable HTTP and enter `https://twiggy-genie-red-chi.vercel.app/mcp`. Set the bearer token from the JSON response.
+3. List the tools. Call `get_menu` with restaurant_id R001 or `search_restaurants` with query Dosa. Browse the public demo in a separate browser session to try the website.
+
+To repeat the deployed checks from a configured Python environment, run the command below. It creates fresh synthetic users and does not require Vercel credentials.
+
+```text
+python -m scripts.smoke https://twiggy-genie-red-chi.vercel.app
+```
 
 ## Run locally
 
@@ -49,7 +63,7 @@ npm run build --prefix frontend
 
 Use a personal [Vercel Hobby](https://vercel.com/docs/plans/hobby) project and [Neon Free](https://neon.com/pricing) only. Confirm remaining free usage and decline any trial, billing or payment requirement. Seed the dedicated database once from a trusted local terminal with the direct connection. Set the pooled TLS connection as the server-only DATABASE_URL in production. Do not bundle it into the Vite build. The MCP allowlist reads VERCEL_PROJECT_PRODUCTION_URL and VERCEL_URL. PUBLIC_HOST can supply the exact production hostname without a scheme if needed.
 
-Deploy from the repo root with vercel.json. Verify the production domain from a signed-out browser and rerun the smoke test with the production origin after idle. Check HTTP status, redirects, JSON response types and the MCP Inspector menu result. Production has not yet been verified.
+Deploy from the repo root with vercel.json. Verify the production domain from a signed-out browser and rerun the smoke test with the production origin after idle. Check HTTP status, redirects, JSON response types and the MCP Inspector menu result. The first production release used the Vercel CLI and a clean Git archive. Publishing a later commit to GitHub does not automatically deploy it.
 
 ## Credits
 
