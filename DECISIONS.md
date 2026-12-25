@@ -1,4 +1,15 @@
-# Slice 1 engineering log
+# Engineering log
+
+## Slice 2
+
+- Keep a checkout version as well as a cart revision. A rejected proposal or first high-value approval changes consent even when no quantity changes. A click and a simultaneous typed yes must count once.
+- Use a five-minute database expiry and a separate high-value challenge. Replaying a successful placement returns the order recorded under the unique confirmation ID. The web stream omits both IDs.
+- Preserve the cart on a blocked edit. A retry is scoped to the proposal. A later MCP edit could leave an outdated retry available. Invalidation now discards it.
+- The initial preview pushed confirmation below the visible area. Show choices when selection is needed and scroll to the current review. A browser check initially targeted a hidden trace message. It now waits for the visible reply.
+- Checking expiry during a private read could advance the version just before a user clicked refresh. The preview tool now validates that request directly. A regression covers refreshing in one turn.
+- Keep model parsing separate from tool execution and permission to order. The server has no verified Groq credentials yet. Label basic mode explicitly and keep all direct tools usable. Record real inference results only after the Free account and limits are verified.
+
+## Slice 1
 
 ## Scope and cost
 

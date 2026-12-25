@@ -1,19 +1,23 @@
 # Twiggy Genie
 
-[Open the demo](https://twiggy-genie-red-chi.vercel.app/) · [Verification and file guide](SLICE1.md) · [Engineering decisions](DECISIONS.md)
+[Open the demo](https://twiggy-genie-red-chi.vercel.app/) · [Architecture](ARCHITECTURE.md) · [Slice 2 verification](SLICE2.md) · [Slice 1](SLICE1.md) · [Engineering decisions](DECISIONS.md)
 
-Slice 1 provides a PostgreSQL-backed catalogue, user profiles and two authenticated MCP tools. Use only synthetic demo data. Checkout, chat, order tracking, model usage and official intent evaluation belong to later slices.
+Twiggy Genie is a simulated ordering demo with eight authenticated MCP tools, a streaming chat, a live cart and order tracking. Use only synthetic demo data. No money changes hands. Production currently uses limited English and Hinglish commands. The Groq adapter is disabled pending Free account verification. Official intent results and billed cost are unmeasured.
+
+## Try the ordering flow
+
+Create a demo account in Bengaluru with a vegetarian profile and ₹500 budget. In chat, send “₹300 se kam mein kuch spicy veg chahiye, 30 minute ke andar. Peanut bilkul nahi.” Expand the tool trace to inspect the lookup, menu check, cart edit and preview. Check why the ₹114 alternative was excluded. Say “make it two” and verify that the cart stays at ₹272. Send “Set budget to ₹550” to retry the proposed edit. Check the new ₹544 preview, then say “haan” once. Use the tracking card to cancel before simulated delivery.
 
 ## Try the deployed service
 
 1. Send the sample profile below to `POST https://twiggy-genie-red-chi.vercel.app/api/eval/token`. No website signup is required.
 2. In MCP Inspector, choose Streamable HTTP and enter `https://twiggy-genie-red-chi.vercel.app/mcp`. Set the bearer token from the JSON response.
-3. List the tools. Call `get_menu` with restaurant_id R001 or `search_restaurants` with query Dosa. Browse the public demo in a separate browser session to try the website.
+3. List the tools. Call `get_menu` with restaurant_id R001 or `search_restaurants` with query Dosa. Try `add_to_cart` with dish_id D2114, then `view_cart` and `preview_order`. Review the result and ask for consent. Send its confirmation_id to `place_order` once approved. Use the returned order_id for `track_order` and `cancel_order`. See the [two-approval protocol](ARCHITECTURE.md#checkout) before ordering above ₹2,000.
 
 To repeat the deployed checks from a configured Python environment, run the command below. It creates fresh synthetic users and does not require Vercel credentials.
 
 ```text
-python -m scripts.smoke https://twiggy-genie-red-chi.vercel.app
+python -m scripts.order_smoke https://twiggy-genie-red-chi.vercel.app
 ```
 
 ## Run locally
@@ -25,6 +29,7 @@ From the repository root in an activated virtual environment, run these commands
 ```text
 python -m pip install -r requirements-dev.txt
 python -m scripts.seed <path-to-the-original-zip>
+python -m scripts.migrate_checkout
 python -m uvicorn api.index:app --port 8123
 ```
 
@@ -51,13 +56,21 @@ The API also offers POST /api/signup, /api/login and /api/logout, GET and PUT /a
 
 ## Reproduce checks
 
-Run the integration suite against a seeded local database. It creates synthetic users. Run the smoke test against a running application. It creates three evaluator users, checks bearer authentication and exercises both tools with the official Python client.
+Run pytest only with a local seeded database. For an existing Slice 1 database, run the additive migration above with a direct connection. Run the smoke scripts against a running application. They create synthetic users. The expiry check takes just over five minutes. Only the chat smoke script can call Groq when enabled.
 
 ```text
 python -m pytest -q
 python -m scripts.smoke http://127.0.0.1:8123
+python -m scripts.order_smoke http://127.0.0.1:8123
+python -X utf8 -m scripts.approval_smoke http://127.0.0.1:8123
+python -m scripts.expiry_smoke http://127.0.0.1:8123
+python -X utf8 -m scripts.chat_smoke http://127.0.0.1:8123
 npm run build --prefix frontend
 ```
+
+## Optional Groq Free configuration
+
+Leave Groq unset to keep all direct tools and basic chat usable without inference. Verify the Free plan, model availability and the organization's [actual limits](https://console.groq.com/settings/limits) first. Never enable billing. Supply `GROQ_API_KEY` as a server secret, set `GROQ_RPM`, `GROQ_RPD`, `GROQ_TPM` and `GROQ_TPD` at or below the available limits, and set `GROQ_FREE_VERIFIED=1` only after verification. Restart or redeploy the backend. Run `python -X utf8 -m scripts.chat_smoke <origin> --require-groq` to reject a basic-mode result. The app only sends the typed request and up to four cart names and quantities to Groq. Keep private information out of prompts.
 
 ## Production checklist
 
@@ -66,5 +79,7 @@ Use a personal [Vercel Hobby](https://vercel.com/docs/plans/hobby) project and [
 Deploy from the repo root with vercel.json. Verify the production domain from a signed-out browser and rerun the smoke test with the production origin after idle. Check HTTP status, redirects, JSON response types and the MCP Inspector menu result. The first production release used the Vercel CLI and a clean Git archive. Publishing a later commit to GitHub does not automatically deploy it.
 
 ## Credits
+
+The four food illustrations are local Wikimedia Commons thumbnails. See [photo attribution and licenses](frontend/public/food/credits.txt). Photos are illustrative. Only catalogue fields drive matching.
 
 Original frontend with React, Tailwind CSS, Base UI buttons and Lucide icons. See [third-party notices](THIRD_PARTY_NOTICES.md). Dataset supplied for AccioJob India AI Open. The seed reads the archive locally and excludes untrusted restaurant descriptions. No third-party app, template or food images are included.
