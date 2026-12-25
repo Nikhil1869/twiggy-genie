@@ -6,6 +6,10 @@ Twiggy Genie is a simulated ordering demo with eight authenticated MCP tools, st
 
 On 25 December 2026 the live Hinglish check streamed four MCP calls and produced a preview in 1.735 seconds. It used one model request and 760 tokens. Groq confirmed the Free plan with no billing. See [verification notes](SLICE2.md) for scope and limitations. The official intent suite is still pending.
 
+## Try a conversation
+
+Ask a question, request a short poem, or chat in English or Hinglish. Follow up with "Explain that more simply." General replies use the same free model quota as natural ordering requests. Genie has no live web access. Changing topics pauses any open checkout approval and keeps the cart items. Use Refresh preview to resume.
+
 ## Try the ordering flow
 
 Create a demo account in Bengaluru with a vegetarian profile and ₹500 budget. In chat, send “₹300 se kam mein kuch spicy veg chahiye, 30 minute ke andar. Peanut bilkul nahi.” Expand the tool trace to inspect the lookup, menu check, cart edit and preview. Check why the ₹114 alternative was excluded. Say “make it two” and verify that the cart stays at ₹272. Send “Set budget to ₹550” to retry the proposed edit. Check the new ₹544 preview, then say “haan” once. Use the tracking card to cancel before simulated delivery.
@@ -72,7 +76,7 @@ npm run build --prefix frontend
 
 ## Optional Groq Free configuration
 
-Leave Groq unset to keep all direct tools and basic chat usable without inference. Verify the Free plan, model availability and the organization's [actual limits](https://console.groq.com/settings/limits) first. Never enable billing. Supply `GROQ_API_KEY` as a server secret, set `GROQ_RPM`, `GROQ_RPD`, `GROQ_TPM` and `GROQ_TPD` at or below the available limits, and set `GROQ_FREE_VERIFIED=1` only after verification. Restart or redeploy the backend. Run `python -X utf8 -m scripts.chat_smoke <origin> --require-groq` to reject a basic-mode result. The app only sends the typed request and up to four cart names and quantities to Groq. Keep private information out of prompts.
+Leave Groq unset to keep all direct tools and basic chat usable without inference. Verify the Free plan, model availability and the organization's [actual limits](https://console.groq.com/settings/limits) first. Never enable billing. Supply `GROQ_API_KEY` as a server secret, set `GROQ_RPM`, `GROQ_RPD`, `GROQ_TPM` and `GROQ_TPD` at or below the available limits, and set `GROQ_FREE_VERIFIED=1` only after verification. Restart or redeploy the backend. Run `python -X utf8 -m scripts.chat_smoke <origin> --require-groq` to reject a basic-mode result. The app sends the typed request, up to four cart names and quantities, and excerpts of up to two consecutive general chat exchanges to Groq. The browser keeps this conversation in memory until you leave the chat or refresh. Keep private information out of prompts.
 
 ## Production checklist
 

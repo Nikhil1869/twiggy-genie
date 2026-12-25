@@ -2,6 +2,8 @@
 
 ## Slice 2
 
+- A greeting shortcut could only address a few phrases. Add a general chat response to the same strict Groq schema, separate from every tool action. Pass only short excerpts of recent conversational turns for follow-ups. The model initially classified a direct Hinglish meal request as browsing under this broader prompt. Naming the proposed action prepare_cart clarified that it can prepare a review without placing an order. Both browser chat and the original single-turn ordering test passed in production.
+
 - Keep a checkout version as well as a cart revision. A rejected proposal or first high-value approval changes consent even when no quantity changes. A click and a simultaneous typed yes must count once.
 - Use a five-minute database expiry and a separate high-value challenge. Replaying a successful placement returns the order recorded under the unique confirmation ID. The web stream omits both IDs.
 - Preserve the cart on a blocked edit. A retry is scoped to the proposal. A later MCP edit could leave an outdated retry available. Invalidation now discards it.

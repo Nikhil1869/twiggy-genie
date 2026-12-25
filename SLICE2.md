@@ -4,6 +4,14 @@
 
 **Live Groq verification passed.** Application release `dea1ea7` runs on Vercel Hobby with Neon Free and Groq Free. The initial release `49098ae` used the limited command parser. No paid services, upgrades or billing activation were used.
 
+## General conversation
+
+Release `d8e638e` adds plain-text answers to general messages through the same Groq Free model. backend/interpreter.py separates conversational responses from shopping actions and accounts for context in the quota reservation. backend/genie.py opens MCP only on the first actual tool call. It pauses active checkout approval when a new topic begins. frontend/src/Genie.tsx sends up to two recent conversational exchanges, with each question limited to 160 characters and each answer to 240. frontend/src/genie.css preserves line breaks.
+
+In the [live mobile check](docs/general-chat.png), Genie answered a personal greeting, wrote a short poem about a puppy named Mango and recalled the puppy's name in a Hinglish follow-up. These three turns used 3,056 tokens, made zero tool calls and left an empty cart at revision zero. The Hinglish checkout, simultaneous approvals and all eight direct tools passed again. The updated tests/test_genie.py covers follow-ups, context limits and checkout safety. All 46 tests passed, including the original 14.
+
+Conversation relies on free quota and has no live web access. The model can make mistakes. The browser discards conversational context on refresh. The initial ordering measurements below refer to the earlier release.
+
 ## Greeting fix
 
 Release `b9f141c` handles standalone greetings in backend/genie.py before model parsing or MCP setup. Previously “hi” triggered the same clarification twice and paused open previews. The chat in frontend/src/Genie.tsx remembers a greeting in the displayed conversation and keeps the reply visible. Two additional tests in tests/test_genie.py brought the suite to 43 passing tests. The original 14 remain unchanged.
