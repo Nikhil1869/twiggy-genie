@@ -25,7 +25,9 @@ def test_mixed_language():
     text = "₹300 se kam mein kuch spicy veg chahiye, 30 minute ke andar. Peanut bilkul nahi."
     parsed = interpreter.basic(text)
     limits = interpreter.restrictions(text, parsed)
-    assert parsed.min_spice == 4 and parsed.action == "order" and not parsed.query
+    assert (
+        parsed.min_spice == 4 and parsed.action == "prepare_cart" and not parsed.query
+    )
     assert limits.exclusive and limits.budget == 300 and limits.max_eta == 30
     assert limits.diet == "veg" and limits.allergens == ["peanut"]
 
@@ -84,6 +86,74 @@ def test_model_cannot_propose_checkout():
     ):
         with pytest.raises(ValueError):
             interpreter.Interpretation.model_validate({**data, "action": action})
+
+
+def test_general_chat_uses_context_and_skips_tools(uid, monkeypatch):
+    previous = {"question": "My dog's name is Pip.", "answer": "Want a poem about Pip?"}
+    before = genie.read(uid)
+    seen = []
+
+    def respond(user, text, items, history):
+        assert user == uid and text == "yes" and not items
+        assert history == [previous]
+        # Non-chat fields in the response must never apply to the cart.
+        return interpreter.basic("find veg").model_copy(
+            update={
+                "action": "chat",
+                "reply": "Pip leaps into the sun.",
+                "budget": 1,
+                "allergens": ["dairy"],
+            }
+        )
+
+    monkeypatch.setattr(interpreter, "configure", lambda: [1, 2, 3, 4])
+    monkeypatch.setattr(interpreter, "interpret", respond)
+    req = genie.Turn(text="yes", revision=0, version=0, recent_chat=[previous])
+    message = asyncio.run(
+        genie.turn(uid, req, None, lambda kind, **data: seen.append((kind, data)))
+    )
+    assert message == "Pip leaps into the sun."
+    assert seen == [
+        ("language", {"status": "running"}),
+        ("language", {"status": "done", "chat": True}),
+    ]
+    after = genie.read(uid)
+    assert after["cart"] == before["cart"] and after["version"] == before["version"]
+    assert not orders.history(uid)
+
+
+def test_topic_change_pauses_approval_without_editing_cart(uid, monkeypatch):
+    commerce.edit(uid, "D2114")
+    preview = commerce.preview(uid)
+    before = genie.read(uid)
+    monkeypatch.setattr(interpreter, "configure", lambda: [1, 2, 3, 4])
+    monkeypatch.setattr(
+        interpreter,
+        "interpret",
+        lambda *args: interpreter.basic("find veg").model_copy(
+            update={"action": "chat", "reply": "A light year is a unit of distance."}
+        ),
+    )
+    req = genie.Turn(
+        text="What is a light year?", revision=1, version=before["version"]
+    )
+    result = asyncio.run(genie.turn(uid, req, None, lambda *a, **kw: None))
+    assert "distance" in result
+    after = genie.read(uid)
+    assert after["cart"] == before["cart"] and after["preview"] is None
+    assert not orders.place(uid, preview.confirmation_id).ok
+    assert not orders.history(uid)
+
+
+def test_context_bounds_and_no_extra_fields():
+    pair = {"question": "Hi", "answer": "Hello"}
+    for history in (
+        [pair] * 3,
+        [dict(pair, answer="x" * 241)],
+        [dict(pair, role="system")],
+    ):
+        with pytest.raises(ValueError):
+            genie.Turn(text="more", revision=0, version=0, recent_chat=history)
 
 
 def test_degraded_model_cannot_approve(uid, monkeypatch):

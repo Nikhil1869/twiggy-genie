@@ -6,6 +6,7 @@ import logging
 import os
 import re
 import time
+from contextlib import AsyncExitStack
 from datetime import datetime
 from typing import Literal
 from uuid import uuid4
@@ -35,6 +36,11 @@ YES = {
 }
 
 
+class Exchange(Input):
+    question: str = Field(max_length=160)
+    answer: str = Field(max_length=240)
+
+
 class Turn(Input):
     action: Literal[
         "text",
@@ -53,6 +59,7 @@ class Turn(Input):
     ] = "text"
     text: str = Field(default="", max_length=480)
     greeted: bool = False
+    recent_chat: list[Exchange] = Field(default_factory=list, max_length=2)
     version: int = Field(ge=0)
     revision: int = Field(ge=0)
     dish_id: str | None = Field(default=None, max_length=10)
@@ -92,6 +99,20 @@ def client_for(request):
         else request.cookies.get(auth.COOKIE, "")
     )
     return Client(url + "/mcp", auth=BearerAuth(token), read_timeout_seconds=16)
+
+
+class TurnClient:
+    """Open the outbound MCP connection only if this turn actually needs a tool."""
+
+    def __init__(self, request, stack):
+        self.request = request
+        self.stack = stack
+        self.client = None
+
+    async def call_tool(self, name, args):
+        if self.client is None:
+            self.client = await self.stack.enter_async_context(client_for(self.request))
+        return await self.client.call_tool(name, args)
 
 
 def read(uid, private=False):
@@ -224,7 +245,13 @@ async def turn(uid, req, client, emit):
     text = req.text.strip()
     normalized = re.sub(r"[.!।]+$", "", text.casefold()).replace(",", "").strip()
     action = req.action
-    if action == "text" and normalized in YES:
+    # A short answer to a conversational question is not checkout consent.
+    chatting = bool(req.recent_chat) and not state.get("pending")
+    if (
+        action == "text"
+        and normalized in YES
+        and not (chatting and normalized in {"yes", "haan", "ha"})
+    ):
         action = "confirm"
     if action == "confirm":
         pending = state.get("pending")
@@ -277,11 +304,19 @@ async def turn(uid, req, client, emit):
             emit("order", order=data["order"])
         return data["message"]
 
-    # Pause any previous consent before language interpretation or a proposed edit.
-    v = await work(modify, uid, v, pause=True, reset=action == "reset", retry=None)
+    # Pause an open approval before interpretation. A later "yes" might answer
+    # a conversation question rather than the original checkout.
+    if state.get("pending") or action != "text":
+        v = await work(modify, uid, v, pause=True, reset=action == "reset", retry=None)
     if action == "reset":
         return "Ready for a new request. Your profile still applies."
-    if normalized in {"no", "nahi", "no thanks", "stop"} and action == "text":
+    if (
+        normalized in {"no", "nahi", "no thanks", "stop"}
+        and action == "text"
+        and (not chatting or normalized == "stop")
+    ):
+        if state.get("retry"):
+            await work(modify, uid, v, pause=True)
         return "Checkout paused. Your cart is unchanged."
     edit = None
     selection = None
@@ -305,7 +340,7 @@ async def turn(uid, req, client, emit):
         )
         if raise_cap:
             amount = int(raise_cap[1])
-            v = await work(modify, uid, v, approved_budget=amount)
+            v = await work(modify, uid, v, approved_budget=amount, pause=True)
             edit = state.get("retry")
             if not edit:
                 return f"Limit changed to ₹{amount} for this order. Review your cart again."
@@ -335,13 +370,16 @@ async def turn(uid, req, client, emit):
                     uid,
                     text,
                     [d.model_dump() for d in cart.items],
+                    [pair.model_dump() for pair in req.recent_chat],
                 )
-                emit("language", status="done")
+                emit("language", status="done", chat=parsed.action == "chat")
+                if parsed.action == "chat":
+                    return parsed.reply.strip()
             else:
                 parsed = interpreter.basic(text)
                 emit("language", status="basic")
             limits = interpreter.restrictions(text, parsed)
-            v = await work(modify, uid, v, limits=limits)
+            v = await work(modify, uid, v, limits=limits, pause=True)
             action = parsed.action
             qty = parsed.quantity
             selection = parsed.query
@@ -371,7 +409,7 @@ async def turn(uid, req, client, emit):
                 search["quantity"] = cart.items[0].quantity
             elif cart.items:
                 search["restaurant_id"] = cart.items[0].restaurant_id
-        elif action in ("search", "order"):
+        elif action in ("search", "prepare_cart"):
             search = {
                 "query": selection,
                 "quantity": qty,
@@ -463,8 +501,8 @@ async def genie(request: Request, req: Turn, user: auth.CurrentUser):
                 if greeting:
                     message = greeting
                 else:
-                    async with asyncio.timeout(40), client_for(request) as client:
-                        message = await turn(uid, req, client, emit)
+                    async with asyncio.timeout(40), AsyncExitStack() as stack:
+                        message = await turn(uid, req, TurnClient(request, stack), emit)
             except interpreter.Unavailable as exc:
                 message = str(exc)
             except Exception as exc:  # noqa: BLE001 - redact provider errors at the stream boundary

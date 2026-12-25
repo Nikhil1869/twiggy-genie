@@ -92,6 +92,7 @@ type Entry = {
   question: string;
   answer: string;
   greeting?: boolean;
+  chat?: boolean;
   trace: Trace[];
   language?: string;
 };
@@ -275,7 +276,7 @@ export function Genie({
   const [sheet, setSheet] = useState(false);
   const [expired, setExpired] = useState(false);
   const lock = useRef(false),
-    greetingReply = useRef<HTMLParagraphElement>(null),
+    conversationReply = useRef<HTMLParagraphElement>(null),
     end = useRef<HTMLDivElement>(null);
   const update = (s: State) =>
     setWs((old) => (old && old.version > s.version ? old : s));
@@ -332,8 +333,8 @@ export function Genie({
     return () => source.close();
   }, [order?.order_id, order?.cancellable]);
   useEffect(() => {
-    if (rows.at(-1)?.greeting) {
-      greetingReply.current?.scrollIntoView({ block: "nearest" });
+    if (rows.at(-1)?.greeting || rows.at(-1)?.chat) {
+      conversationReply.current?.scrollIntoView({ block: "nearest" });
       return;
     }
     if (rows.length || ws?.preview)
@@ -349,6 +350,15 @@ export function Genie({
     setInput("");
     setSheet(false);
     setError("");
+    // Include only consecutive conversation, never tool results or checkout data.
+    const recent = [];
+    for (const row of rows.slice(-2).reverse()) {
+      if (!row.chat || !row.answer) break;
+      recent.unshift({
+        question: Array.from(row.question).slice(0, 160).join(""),
+        answer: Array.from(row.answer).slice(0, 240).join(""),
+      });
+    }
     setRows((old) => [
       ...old.slice(-19),
       { question: label, answer: "", trace: [] },
@@ -362,7 +372,11 @@ export function Genie({
           revision: state.cart.revision,
           ...p,
           ...(!p.action
-            ? { text: label, greeted: rows.some((r) => r.greeting) }
+            ? {
+                text: label,
+                greeted: rows.some((r) => r.greeting),
+                recent_chat: recent,
+              }
             : {}),
         }),
       });
@@ -384,11 +398,14 @@ export function Genie({
           if (e.type === "language")
             change((r) => ({
               ...r,
+              chat: e.chat === true,
               language:
                 e.status === "basic"
                   ? "Basic search"
                   : e.status === "done"
-                    ? "Groq · interpreted"
+                    ? e.chat
+                      ? "Groq · chat"
+                      : "Groq · interpreted"
                     : "Groq · reading…",
             }));
           if (e.type === "tool")
@@ -505,7 +522,11 @@ export function Genie({
                 <br />
                 <em>craving?</em>
               </h1>
-              <p>Tell me your budget, diet and how soon you need it.</p>
+              <p>
+                {ws.chat_enabled
+                  ? "Tell me your food preferences, ask a question, or just chat."
+                  : "Tell me your budget, diet and how soon you need it."}
+              </p>
               <div className="ideas">
                 {photos.map(([name]) => (
                   <Button
@@ -555,7 +576,11 @@ export function Genie({
               )}
               <p
                 className="reply"
-                ref={r.greeting && n === rows.length - 1 ? greetingReply : null}
+                ref={
+                  (r.greeting || r.chat) && n === rows.length - 1
+                    ? conversationReply
+                    : null
+                }
               >
                 {r.answer || "Checking…"}
               </p>
@@ -563,6 +588,7 @@ export function Genie({
           ))}
           {!busy &&
             choices.length > 0 &&
+            !rows.at(-1)?.chat &&
             (!cart.items.length ||
               (!preview &&
                 rows.at(-1)?.answer.includes("matching options"))) && (
@@ -768,7 +794,11 @@ export function Genie({
             <input
               maxLength={480}
               aria-label="Ask Genie"
-              placeholder="Ask in English or Hinglish…"
+              placeholder={
+                ws.chat_enabled
+                  ? "Ask anything or find food…"
+                  : "Search for food…"
+              }
               value={input}
               onChange={(e) => setInput(e.target.value)}
             />
