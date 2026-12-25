@@ -4,6 +4,12 @@
 
 **Live Groq verification passed.** Application release `dea1ea7` runs on Vercel Hobby with Neon Free and Groq Free. The initial release `49098ae` used the limited command parser. No paid services, upgrades or billing activation were used.
 
+## Greeting fix
+
+Release `b9f141c` handles standalone greetings in backend/genie.py before model parsing or MCP setup. Previously “hi” triggered the same clarification twice and paused open previews. The chat in frontend/src/Genie.tsx remembers a greeting in the displayed conversation and keeps the reply visible. Two additional tests in tests/test_genie.py brought the suite to 43 passing tests. The original 14 remain unchanged.
+
+On the production domain, two consecutive “hi” messages from a Hyderabad account received distinct greetings on desktop and mobile. “Namaste” got a Hinglish reply. A separate “Hi, show me veg options under ₹300” request reached Groq and returned matching dishes. Greeting Genie again after selecting a dish preserved the preview.
+
 ## Groq verification
 
 The console showed Free as the current plan. The account limits for openai/gpt-oss-20b were 10 requests/minute, 100 requests/day, 8,000 tokens/minute and 200,000 tokens/day. Production uses lower ceilings of 6, 75, 6,500 and 150,000 respectively. Vercel stores the key as a production secret. The [Groq usage page](https://console.groq.com/settings/organization/usage) showed $0.00 USD, labeled its figure as projected and confirmed that billing requires an upgrade. The page can lag up to 15 minutes. Groq billed ₹0 under the Free plan. No separate estimate of paid usage or audit of all provider invoices was made.
