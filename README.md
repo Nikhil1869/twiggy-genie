@@ -10,6 +10,22 @@ On 25 December 2026 the live Hinglish check streamed four MCP calls and produced
 
 Ask a question, request a short poem, or chat in English or Hinglish. Follow up with "Explain that more simply." General replies use the same free model quota as natural ordering requests. Genie has no live web access. Changing topics pauses any open checkout approval and keeps the cart items. Use Refresh preview to resume.
 
+## Control the site from chat
+
+After signing in, tap **Actions** or ask “What can you do?” The menu, cart, profile and order history open in the conversation. Use sample data only. Keep passwords in the sign-in form.
+
+| Goal | Try saying |
+|---|---|
+| Browse by city | “Show restaurants” or “Menu of Sweet Corner 85” in Bengaluru |
+| Choose from a filtered menu | “Add the first one” or “Add D2114” |
+| Edit a cart | “Show my cart”, “Make it two” or “Remove D2114” |
+| Review delivery details | “Change my city to Bengaluru” or “Set my default budget to ₹600” |
+| Check out | “Review my order” |
+| Find a past order | “Show my orders” or “Track my order” |
+| Request a change that needs confirmation | “Clear my cart”, “Cancel my order” or “Sign out” |
+
+Review the profile draft and select **Save preferences** before moving on. Check the delivery details, items and total at checkout. An order above ₹2,000 needs two separate approvals. Cart clearing and cancellation each have their own review. Use the button or type “Confirm clear cart” or “Confirm cancellation” while its card is open.
+
 ## Try the ordering flow
 
 Create a demo account in Bengaluru with a vegetarian profile and ₹500 budget. In chat, send “₹300 se kam mein kuch spicy veg chahiye, 30 minute ke andar. Peanut bilkul nahi.” Expand the tool trace to inspect the lookup, menu check, cart edit and preview. Check why the ₹114 alternative was excluded. Say “make it two” and verify that the cart stays at ₹272. Send “Set budget to ₹550” to retry the proposed edit. Check the new ₹544 preview, then say “haan” once. Use the tracking card to cancel before simulated delivery.
@@ -72,6 +88,13 @@ python -X utf8 -m scripts.approval_smoke http://127.0.0.1:8123
 python -m scripts.expiry_smoke http://127.0.0.1:8123
 python -X utf8 -m scripts.chat_smoke http://127.0.0.1:8123
 npm run build --prefix frontend
+```
+
+To exercise the [chat controls](docs/chat-actions.png) and [checkout](docs/chat-checkout.png) on mobile and desktop, use Chrome and run the following from the repository root. The test creates two synthetic accounts and saves screenshots under .local. It asserts that the explicit commands use no inference. Substitute the live origin to verify a deployment.
+
+```text
+npm install --prefix .local --no-save playwright@1.66.1
+node scripts/site_smoke.cjs http://127.0.0.1:5183
 ```
 
 ## Optional Groq Free configuration

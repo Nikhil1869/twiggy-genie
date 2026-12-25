@@ -4,6 +4,14 @@
 
 **Live Groq verification passed.** Application release `dea1ea7` runs on Vercel Hobby with Neon Free and Groq Free. The initial release `49098ae` used the limited command parser. No paid services, upgrades or billing activation were used.
 
+## Chat controls and verification
+
+Application release `e532a23` brings the [action menu](docs/chat-actions.png), preferences, restaurant menus, [checkout](docs/chat-checkout.png), tracking and order history into the signed-in conversation. backend/site.py recognizes common commands locally. backend/genie.py sends interactive panels and verifies single-use reviews for clearing and cancellation. backend/auth.py checks the saved profile revision. backend/commerce.py and backend/mcp_server.py support an atomic clear operation. backend/interpreter.py restricts model-selected site views to a read-only list.
+
+All 66 local tests passed, including the unchanged 14 foundation tests. On the live deployment, scripts/site_smoke.cjs exercised the flow in Chrome at 390 and 1366 pixels. Each run reviewed a profile change, filtered a menu, added and doubled a dish, kept a cart, placed a simulated ₹544 order, tracked and cancelled it, cleared a new cart and signed out. Mobile used typed dish selection and cancellation approval. Desktop used buttons. Neither path invoked Groq.
+
+Groq opened the history panel for “Could I look back at the meals I ordered before?” and answered an unrelated arithmetic question without editing the cart. The Hinglish order, simultaneous ₹2,058 approvals, all eight direct tools and MCP Inspector menu check passed again. scripts/chat_smoke.py and scripts/approval_smoke.py now request a cancellation review before confirming.
+
 ## General conversation
 
 Release `d8e638e` adds plain-text answers to general messages through the same Groq Free model. backend/interpreter.py separates conversational responses from shopping actions and accounts for context in the quota reservation. backend/genie.py opens MCP only on the first actual tool call. It pauses active checkout approval when a new topic begins. frontend/src/Genie.tsx sends up to two recent conversational exchanges, with each question limited to 160 characters and each answer to 240. frontend/src/genie.css preserves line breaks.
@@ -72,7 +80,9 @@ These are engineering checks. No official intent pass rate or evaluation score i
 | scripts/chat_smoke.py | Exercises Hinglish, a blocked edit and recovery, tracking and cancellation over HTTP. |
 | tests/test_checkout.py | Checks cart and order behavior with PostgreSQL, including concurrency and changed data. |
 | tests/test_genie.py | Checks consent, interpretation, fallback boundaries, quota handling and recovery. |
-| frontend/src/App.tsx | Routes authenticated users to chat and connects the catalogue and profile screens. |
+| frontend/src/App.tsx | Handles authentication and opens the signed-in chat. |
+| frontend/src/Actions.tsx and frontend/src/Preferences.tsx | Render inline controls and the shared profile fields. |
+| tests/test_site.py | Checks site commands, cart references, stale profile drafts, scoped reviews and model routing. |
 | frontend/src/Genie.tsx | Displays the stream, review, cart controls, mobile drawer and tracking. |
 | frontend/src/genie.css | Styles the responsive chat, cart and order screens. |
 | frontend/public/food/dosa.jpg, paneer.jpg, vada-pav.jpg and chole.jpg | Local illustrative thumbnails for four dish families. |

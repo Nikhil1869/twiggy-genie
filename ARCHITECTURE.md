@@ -33,6 +33,14 @@ The first high-value approval changes the checkout version. A simultaneous click
 
 The simulated timeline uses database time. Orders progress through placed, accepted, preparing, out for delivery and delivered at 0, 10, 25, 60 and 120 seconds. Cancellation before delivery is terminal. No background worker runs between requests.
 
+## In-chat site controls
+
+The chat endpoint matches explicit commands locally. It streams a panel event for a menu, history, profile draft or review. The browser resolves numbered dish choices against the visible filtered menu. The server checks the submitted dish ID and cart constraints. For other phrasing, the model's site action can request only help, browsing, profile, history, tracking or cart viewing. Ordering still uses the separate checkout protocol.
+
+Profile edits stay in a draft until the user saves. The web client includes expected_revision on PUT /api/profile. A conflicting save returns HTTP 409. Saving invalidates prior approvals and suggestions. The browser fills in the delivery address from the signed-in profile. Password entry stays in the authentication form.
+
+The web flow records a single-use, five-minute review for clearing the cart or cancelling an order. The review must match the account, state version, action and cart revision or order ID. Clear uses an atomic cart edit with an expected revision. Direct MCP clients remain responsible for obtaining consent for their own edits and cancellations.
+
 ## Free-tier operation
 
 The Groq adapter uses openai/gpt-oss-20b only after operator verification. A database lock serializes quota reservations. A model turn reserves 3,000 tokens plus one token per byte of serialized recent conversation. The server records provider usage, status and latency when available. Default local ceilings are 6 requests/minute, 75/day, 6,500 tokens/minute, 150,000/day and 20 requests per user per day. Lower configured ceilings win. A 429 sets a shared cooldown. Reservations are estimates and the provider may apply lower limits or count other apps. There is no paid fallback.
