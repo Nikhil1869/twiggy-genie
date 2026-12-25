@@ -21,3 +21,7 @@ The local implementation uses a separate PostgreSQL 17 cluster bound to loopback
 ## AI assistance checked
 
 Codex drafted the implementation and tests. Local checks used the supplied ZIP, PostgreSQL, MCP Inspector and the official Python client. The data contradicted the README on spice range, so the importer retains zero. The actual SDK lifecycle error changed the initial test design. No official intent pass rate or predicted score is reported.
+
+## Cloud database
+
+Neon reported the personal organization as Free. Singapore was the closest listed Asia-Pacific option to the target cities. Configure Vercel's [single Hobby region](https://vercel.com/docs/functions/configuring-functions/region) as [sin1](https://vercel.com/docs/regions) to keep the API near the database. Limit Neon compute to 0.25–0.5 CU and retain automatic suspension. Use a direct connection during seed and a pooled URL for the application. Local FastAPI tests against Neon establish database compatibility, while actual deployed latency and uptime still need measurement.

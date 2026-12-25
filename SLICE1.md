@@ -36,4 +36,9 @@
 - 14 PostgreSQL-backed integration cases passed. The Python SDK rejected anonymous access through the server and verified typed tools, filtered search and concurrent Bengaluru and Pune profiles.
 - MCP Inspector CLI 2.13.0 returned R001 Chaat Hub 1 with 25 dishes and no tool error at the exact local /mcp endpoint.
 - TypeScript and Vite production build passed. Chrome at 1366 × 850 and 390 × 844 completed signup, search, menu inspection, profile editing, logout and a new login with saved budget.
-- Pending checks include a public GitHub repository, actual Neon Free seed, Vercel Hobby production route behavior, signed-out access after idle and hosted Inspector verification. No paid services were used in local testing.
+
+## Neon Free verification
+
+- The dedicated PostgreSQL 17 project in Singapore uses the Free organization plan with a 0.25–0.5 CU compute range and the plan's default idle suspension.
+- Seeded over the direct connection. An independent database query returned 120 restaurants, six cities, nine closures, 3,000 dishes, 430 zero-spice rows, 25 R001 dishes and a ₹272 D2114 price.
+- FastAPI running locally with the pooled Neon connection passed the SDK smoke checks and the Inspector R001 menu check. This verifies the database path. Vercel production access after idle and hosted Inspector verification are still pending.
