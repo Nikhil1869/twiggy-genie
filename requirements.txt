@@ -5,3 +5,4 @@ SQLAlchemy==2.1.10
 psycopg[binary]==3.3.11
 argon2-cffi==25.1.0
 pydantic==2.14.4
+httpx==0.29.0

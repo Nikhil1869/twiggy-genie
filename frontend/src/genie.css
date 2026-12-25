@@ -1,0 +1,308 @@
+.genie {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+  gap: 32px;
+  padding: 20px 0;
+  height: calc(100dvh - 80px);
+}
+.conversation {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.split,
+.bag h2,
+.quick,
+.quantity,
+.composer form,
+.timeline li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.split {
+  justify-content: space-between;
+}
+.desktopBag {
+  align-self: start;
+  max-height: 100%;
+  overflow: auto;
+}
+.bag h2,
+.drawer h2 {
+  font: 28px Georgia;
+}
+.line,
+.charge,
+.historyLine {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  margin-top: 16px;
+}
+.charge {
+  font-size: 18px;
+  margin-bottom: 10px;
+}
+.emptyCart {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  padding: 38px 0;
+}
+.quantity button,
+.drawer button {
+  min-height: 36px;
+  min-width: 32px;
+}
+.quantity {
+  gap: 5px;
+}
+.quantity button {
+  background: #faf6ef;
+}
+.line p,
+.bag .split:not(.charge),
+.preview p,
+.choice p {
+  font-size: 14px;
+  line-height: 1.6;
+}
+.bag [role="alert"] {
+  margin-top: 12px;
+}
+.feed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 12px 6px 16px 0;
+  overflow-wrap: anywhere;
+}
+.greeting {
+  padding: clamp(0px, 5vh, 58px) 0 15px;
+}
+.greeting h1 {
+  font-size: clamp(44px, 5.5vw, 69px);
+}
+.greeting p {
+  margin-bottom: 18px;
+}
+.quick {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.quick button,
+.mobileBag {
+  padding: 8px 12px;
+  border: 1px solid #d7d3c9;
+  border-radius: 20px;
+  background: white;
+  font-size: 13px;
+}
+.quick button:hover {
+  background: #eff6ec;
+}
+.composer {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.composer form {
+  margin: 10px 0 5px;
+  background: white;
+  border: 1px solid #cbc8bf;
+  border-radius: 16px;
+  padding: 5px;
+}
+.composer input {
+  border: 0;
+  background: transparent;
+}
+.composer .primary {
+  padding: 12px;
+}
+.composer p {
+  font-size: 12px;
+}
+.mobileBag {
+  display: none;
+}
+.bubble {
+  margin: 14px 0 12px auto;
+  max-width: 87%;
+  width: fit-content;
+  border-radius: 18px 18px 4px 18px;
+  color: white;
+  background: var(--pine);
+  padding: 12px 16px;
+  white-space: pre-wrap;
+}
+.trace {
+  font-size: 13px;
+  color: #52635f;
+  overflow-wrap: anywhere;
+}
+.trace summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.trace div {
+  border-left: 2px solid #b9cabb;
+  padding: 4px 10px;
+}
+.reply {
+  margin: 8px 0;
+  color: var(--pine);
+  font-weight: 550;
+}
+.card.choice,
+.card.preview,
+.card.timeline {
+  margin-top: 12px;
+  padding: 18px;
+}
+.review,
+.why {
+  margin: 10px 0;
+}
+.why {
+  background: #fff5eb;
+  padding: 10px;
+  border-radius: 8px;
+}
+.choice .meta {
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+.preview .primary {
+  width: 100%;
+  margin-top: 10px;
+}
+.cancel,
+.addDish {
+  margin-top: 12px;
+  color: var(--rust);
+}
+.timeline li {
+  padding: 4px 0;
+  color: #6b7773;
+  text-transform: capitalize;
+}
+.timeline .reached {
+  color: var(--pine);
+  font-weight: 650;
+}
+.timeline [aria-current] {
+  color: var(--rust);
+}
+.shade {
+  position: fixed;
+  inset: 0;
+  background: #13261f66;
+  z-index: 10;
+}
+.drawer {
+  position: fixed;
+  z-index: 11;
+  background: white;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(540px, 100%);
+  border-radius: 18px 18px 0 0;
+  max-height: 82dvh;
+  overflow: auto;
+  padding: 24px;
+}
+.closeBag {
+  position: absolute;
+  top: 24px;
+  right: 18px;
+}
+.historyLine {
+  width: 100%;
+  text-align: left;
+  justify-content: start;
+}
+.chatLoading {
+  padding: 32px 0;
+}
+@media (max-width: 780px) {
+  .genie {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    height: calc(100dvh - 65px);
+    padding: 12px 0 8px;
+  }
+  .conversation {
+    height: 100%;
+  }
+  .desktopBag {
+    display: none;
+  }
+  .mobileBag {
+    display: flex;
+    width: 100%;
+    border-radius: 10px;
+    margin-bottom: 6px;
+    color: var(--pine);
+    background: #eaf1e8;
+  }
+  .composer .quick {
+    gap: 4px;
+  }
+  .composer .quick button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .composer p {
+    font-size: 11px;
+  }
+  .feed {
+    padding-right: 0;
+  }
+  .card.choice,
+  .card.preview {
+    padding: 14px;
+  }
+  .greeting {
+    padding-top: 6px;
+  }
+  .greeting h1 {
+    margin: 10px 0;
+  }
+  .chatTop .kicker {
+    font-size: 10px;
+  }
+  .top nav button {
+    font-size: 13px;
+    padding: 6px;
+    gap: 5px;
+  }
+  .top .brand {
+    font-size: 20px;
+  }
+  .top .brand svg {
+    width: 23px;
+  }
+  .top nav button svg {
+    width: 15px;
+  }
+  .composer form {
+    margin: 6px 0;
+  }
+  .preview .charge {
+    font-size: 16px;
+  }
+}
+@media (max-width: 370px) {
+  .top .brand svg,
+  .top nav button:nth-child(3) svg {
+    display: none;
+  }
+  .top .brand {
+    font-size: 18px;
+  }
+}

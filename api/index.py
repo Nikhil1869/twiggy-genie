@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
-from backend import auth, catalogue
+from backend import auth, catalogue, genie
 from backend.mcp_server import mcp, protected_mcp
 from backend.schemas import Menu, Results
 
@@ -18,6 +18,7 @@ async def lifespan(app):
 
 app = FastAPI(lifespan=lifespan, redirect_slashes=False, docs_url=None, redoc_url=None)
 app.include_router(auth.router)
+app.include_router(genie.router)
 
 
 @app.middleware("http")

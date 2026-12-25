@@ -1,0 +1,483 @@
+"""The assistant uses the same authenticated Streamable HTTP contract as outside clients."""
+
+import asyncio
+import json
+import logging
+import os
+import re
+import time
+from datetime import datetime
+from typing import Literal
+from uuid import uuid4
+
+from fastapi import APIRouter, Request
+from fastapi.responses import StreamingResponse
+from mcp import Client
+from mcp.client.oauth import BearerAuth
+from pydantic import Field
+from starlette.concurrency import run_in_threadpool as work
+
+from backend import auth, commerce, interpreter, orders
+from backend.schemas import Input
+
+router = APIRouter(prefix="/api")
+logger = logging.getLogger(__name__)
+YES = {
+    "yes",
+    "yes place this order",
+    "yes place the order",
+    "haan",
+    "ha",
+    "haan order kar do",
+    "confirm",
+    "confirm order",
+    "place this order",
+}
+
+
+class Turn(Input):
+    action: Literal[
+        "text",
+        "add",
+        "set",
+        "remove",
+        "preview",
+        "confirm",
+        "view",
+        "track",
+        "cancel",
+        "milder",
+        "alternatives",
+        "reset",
+    ] = "text"
+    text: str = Field(default="", max_length=480)
+    version: int = Field(ge=0)
+    revision: int = Field(ge=0)
+    dish_id: str | None = Field(default=None, max_length=10)
+    quantity: int = Field(default=1, ge=1, le=100, strict=True)
+    order_id: str | None = Field(default=None, max_length=50)
+
+
+def client_for(request):
+    # Never derive a credential destination from the caller's Host header.
+    url = (
+        "https://" + os.environ["VERCEL_PROJECT_PRODUCTION_URL"]
+        if os.getenv("VERCEL")
+        else os.getenv("TWIGGY_ORIGIN", "http://127.0.0.1:8123")
+    )
+    token = (
+        auth.bearer(request)
+        if "authorization" in request.headers
+        else request.cookies.get(auth.COOKIE, "")
+    )
+    return Client(url + "/mcp", auth=BearerAuth(token), read_timeout_seconds=16)
+
+
+def read(uid, private=False):
+    with commerce.locked(uid) as (db, user, row, state):
+        cart = commerce.current_cart(db, user, row, state)
+        pending = state.get("pending")
+        if pending and (
+            datetime.fromisoformat(pending["expires"]) <= commerce.now(db)
+            or pending["snapshot"] != commerce.snapshot(user, state, cart)
+        ):
+            commerce.invalidate(state)
+            pending = None
+        if private:
+            return state, cart
+        preview = None
+        if pending:
+            preview = {
+                "expires": pending["expires"],
+                "second": "challenge" in pending,
+                "changes": pending["changes"],
+                "high": cart.total > 2000,
+            }
+        return {
+            "cart": cart.model_dump(),
+            "version": state.get("version", 0),
+            "preview": preview,
+            "choices": state.get("choices", []),
+            "excluded": state.get("excluded"),
+            "chat_enabled": bool(interpreter.configure()),
+            "latest": state.get("last_order"),
+        }
+
+
+def modify(uid, version, **fields):
+    with commerce.locked(uid) as (_, user, row, state):
+        if state.get("version", 0) != version:
+            raise interpreter.Unavailable(
+                "Cart changed in another window. Review the current cart."
+            )
+        if fields.get("reset"):
+            if row["items"]:
+                raise interpreter.Unavailable(
+                    "Remove existing items before starting a new request."
+                )
+            for k in (
+                "limits",
+                "approved_budget",
+                "budget_revision",
+                "choices",
+                "excluded",
+                "retry",
+                "last_query",
+            ):
+                state.pop(k, None)
+        if "approved_budget" in fields:
+            state["approved_budget"] = fields["approved_budget"]
+            state["budget_revision"] = user["revision"]
+            state["limits"] = {
+                **state.get("limits", {}),
+                "budget": None,
+                "exclusive": False,
+            }
+        if "limits" in fields:
+            commerce.tighten(state, fields["limits"])
+        if fields.get("pause"):
+            commerce.invalidate(state)
+        for k in ("choices", "excluded", "retry", "last_query"):
+            if k in fields:
+                state[k] = fields[k]
+        return state.get("version", 0)
+
+
+def stream_event(kind, **data):
+    return "data: " + json.dumps({"type": kind, **data}, ensure_ascii=False) + "\n\n"
+
+
+def summary(name, data):
+    if name == "search_restaurants":
+        return f"{len(data['restaurants'])} restaurants · {len(data['suggestions'])} options shown"
+    if name == "get_menu":
+        return f"{data['restaurant']['name']} · {len(data['dishes'])} dishes"
+    return data.get("message", "Checked")
+
+
+def clarify_line(cart, query=None):
+    match = [
+        d
+        for d in cart.items
+        if not query or query.lower() in d.name.lower() or query.upper() == d.id
+    ]
+    return match[0] if len(match) == 1 else None
+
+
+async def turn(uid, req, client, emit):
+    state, cart = await work(read, uid, True)
+    v = state.get("version", 0)
+    if req.version != v or req.revision != cart.revision:
+        return "Your cart changed. Review the latest details before continuing."
+    calls = 0
+
+    async def call(name, **args):
+        nonlocal calls
+        calls += 1
+        if calls > 5:
+            raise interpreter.Unavailable(
+                "Too many steps. Review the cart before continuing."
+            )
+        start = time.perf_counter()
+        emit("tool", name=name, status="running")
+        try:
+            reply = await client.call_tool(name, args)
+            if reply.is_error or not reply.structured_content:
+                raise ValueError("Tool unavailable")
+            data = reply.structured_content
+            msg = summary(name, data)
+        except Exception:
+            emit("tool", name=name, status="failed", message="Could not verify result.")
+            raise
+        emit(
+            "tool",
+            name=name,
+            status="done" if data.get("ok", True) else "blocked",
+            message=msg,
+            ms=round(1000 * (time.perf_counter() - start)),
+        )
+        return data
+
+    text = req.text.strip()
+    normalized = re.sub(r"[.!।]+$", "", text.casefold()).replace(",", "").strip()
+    action = req.action
+    if action == "text" and normalized in YES:
+        action = "confirm"
+    if action == "confirm":
+        pending = state.get("pending")
+        if not pending:
+            return "I need a fresh preview before accepting confirmation."
+        placed = await call(
+            "place_order",
+            confirmation_id=pending["id"],
+            second_confirmation_id=pending.get("challenge"),
+        )
+        if placed.get("order"):
+            emit("order", order=placed["order"])
+        return placed["message"]
+    if action == "text" and normalized in {
+        "preview",
+        "preview order",
+        "checkout",
+        "review order",
+    }:
+        action = "preview"
+    if action == "preview":
+        return (
+            await call(
+                "preview_order", expected_revision=cart.revision, expected_version=v
+            )
+        )["message"]
+    if action == "text" and normalized in {"view cart", "cart", "show cart"}:
+        action = "view"
+    if action == "view":
+        return (await call("view_cart"))["message"]
+    if action == "text" and normalized in {
+        "track",
+        "track order",
+        "track my order",
+        "order status",
+    }:
+        action = "track"
+    if action == "text" and normalized in {
+        "cancel order",
+        "cancel my order",
+        "cancel this order",
+    }:
+        action = "cancel"
+    if action in ("track", "cancel"):
+        oid = req.order_id or state.get("last_order")
+        if not oid:
+            return "Which order? Choose one from order history."
+        data = await call(action + "_order", order_id=oid)
+        if data.get("order"):
+            emit("order", order=data["order"])
+        return data["message"]
+
+    # Pause any previous consent before language interpretation or a proposed edit.
+    v = await work(modify, uid, v, pause=True, reset=action == "reset", retry=None)
+    if action == "reset":
+        return "Ready for a new request. Your profile still applies."
+    if normalized in {"no", "nahi", "no thanks", "stop"} and action == "text":
+        return "Checkout paused. Your cart is unchanged."
+    edit = None
+    selection = None
+    qty = req.quantity
+    if action in ("add", "set", "remove"):
+        if not req.dish_id:
+            return "Which dish should I change?"
+        edit = {"operation": action, "dish_id": req.dish_id, "quantity": qty}
+    if action == "text":
+        raise_cap = re.fullmatch(
+            r"(?:increase|raise|change|set) (?:my |the )?budget to (?:₹|rs\.? ?)?(\d{1,7})(?: for this order)?",
+            normalized,
+        )
+        if raise_cap:
+            amount = int(raise_cap[1])
+            v = await work(modify, uid, v, approved_budget=amount)
+            edit = state.get("retry")
+            if not edit:
+                return f"Limit changed to ₹{amount} for this order. Review your cart again."
+        elif normalized in {
+            "make it two",
+            "make that two",
+            "do kar do",
+            "do karna",
+            "make it 2",
+            "two please",
+        }:
+            line = clarify_line(cart)
+            if not line:
+                return "Which dish would you like two of?"
+            edit = {"operation": "set", "dish_id": line.id, "quantity": 2}
+        elif normalized in {"make it milder", "less spicy", "kam teekha"}:
+            action = "milder"
+        elif normalized in {"show alternatives", "alternatives"}:
+            action = "alternatives"
+        elif not text:
+            return "What would you like to eat?"
+        else:
+            if interpreter.configure():
+                emit("language", status="running")
+                parsed = await work(
+                    interpreter.interpret,
+                    uid,
+                    text,
+                    [d.model_dump() for d in cart.items],
+                )
+                emit("language", status="done")
+            else:
+                parsed = interpreter.basic(text)
+                emit("language", status="basic")
+            limits = interpreter.restrictions(text, parsed)
+            v = await work(modify, uid, v, limits=limits)
+            action = parsed.action
+            qty = parsed.quantity
+            selection = parsed.query
+            if action == "clarify":
+                return "What dish or cuisine would you like?"
+            if action == "set":
+                line = clarify_line(cart, selection)
+                if not line:
+                    return "Which item should I change?"
+                edit = {"operation": "set", "dish_id": line.id, "quantity": qty}
+
+    if not edit:
+        if action == "milder":
+            line = clarify_line(cart, selection)
+            if not line:
+                return "Which item should I make milder?"
+            if line.spice_level == 0:
+                return "That dish is already at the lowest listed spice level."
+            search = {
+                "restaurant_id": line.restaurant_id,
+                "max_spice": line.spice_level - 1,
+                "quantity": line.quantity,
+            }
+        elif action == "alternatives":
+            search = state.get("last_query") or {}
+        elif action in ("search", "order"):
+            search = {
+                "query": selection,
+                "quantity": qty,
+                "min_spice": parsed.min_spice,
+            }
+        else:
+            return "What would you like to change?"
+        data = await call("search_restaurants", **search)
+        options = data["suggestions"]
+        if action == "alternatives":
+            options = [d for d in options if d["id"] not in {x.id for x in cart.items}]
+        await work(
+            modify,
+            uid,
+            v,
+            choices=options[:3],
+            excluded=data["excluded"],
+            last_query=search,
+        )
+        if not options:
+            reason = (
+                data["excluded"]["reason"]
+                if data["excluded"]
+                else "No matching dish in the current catalogue."
+            )
+            return f"{reason} Would you like another dish or cuisine?"
+        best = options[0]
+        menu = await call("get_menu", restaurant_id=best["restaurant_id"])
+        if not any(x["id"] == best["id"] for x in menu["dishes"]):
+            return "The menu changed. Please search again."
+        if action in ("search", "alternatives"):
+            return "Here are matching options. Which one would you like?"
+        if action == "milder":
+            edit = {
+                "operation": "replace",
+                "dish_id": line.id,
+                "replace_dish_id": best["id"],
+            }
+        else:
+            edit = {"operation": "add", "dish_id": best["id"], "quantity": qty}
+    result = await call(
+        "add_to_cart",
+        **edit,
+        expected_revision=cart.revision,
+        expected_version=v,
+        request_id=str(uuid4()),
+    )
+    if not result["ok"]:
+        if result["code"] == "blocked" and "exceeds your limit" in result["message"]:
+            await work(modify, uid, v + 1, retry=edit)
+            return (
+                result["message"]
+                + " Your cart is unchanged. What new budget should I use for this order?"
+            )
+        return result["message"]
+    if not result["cart"]["items"]:
+        return "Your cart is empty."
+    review = await call(
+        "preview_order",
+        expected_revision=result["cart"]["revision"],
+        expected_version=v + 1,
+    )
+    return review["message"]
+
+
+@router.get("/workspace")
+def workspace(user: auth.CurrentUser):
+    return read(user["id"])
+
+
+@router.get("/orders")
+def list_orders(user: auth.CurrentUser):
+    return orders.history(user["id"])
+
+
+@router.post("/genie")
+async def genie(request: Request, req: Turn, user: auth.CurrentUser):
+    uid = user["id"]
+
+    async def events():
+        queue = asyncio.Queue()
+
+        def emit(kind, **data):
+            queue.put_nowait(stream_event(kind, **data))
+
+        async def execute():
+            try:
+                async with asyncio.timeout(40), client_for(request) as client:
+                    message = await turn(uid, req, client, emit)
+            except interpreter.Unavailable as exc:
+                message = str(exc)
+            except Exception as exc:  # noqa: BLE001 - redact provider errors at the stream boundary
+                logger.warning("Agent turn interrupted (%s)", type(exc).__name__)
+                message = "I couldn't verify the result. Check the cart and order history before retrying."
+            try:
+                emit("result", message=message, workspace=await work(read, uid))
+            except Exception as exc:  # noqa: BLE001 - redact provider errors at the stream boundary
+                logger.warning("Workspace unavailable (%s)", type(exc).__name__)
+                emit(
+                    "error",
+                    message="Service unavailable. Reconnect and verify your order before retrying.",
+                )
+            finally:
+                queue.put_nowait(None)
+
+        task = asyncio.create_task(execute())
+        try:
+            yield stream_event("start")
+            while (item := await queue.get()) is not None:
+                yield item
+        finally:
+            if not task.done():
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+    return StreamingResponse(events(), media_type="text/event-stream")
+
+
+@router.get("/orders/{order_id}/events")
+async def tracking(order_id: str, request: Request, user: auth.CurrentUser):
+    async def events():
+        try:
+            async with client_for(request) as client:
+                last = None
+                for _ in range(8):
+                    reply = await client.call_tool(
+                        "track_order", {"order_id": order_id}
+                    )
+                    data = reply.structured_content
+                    if reply.is_error or not data or not data.get("ok"):
+                        yield stream_event("error", message="Order unavailable.")
+                        return
+                    order = data["order"]
+                    if order["status"] != last:
+                        last = order["status"]
+                        yield stream_event("order", order=order)
+                    if not order["cancellable"] or await request.is_disconnected():
+                        return
+                    await asyncio.sleep(3)
+        except Exception as exc:  # noqa: BLE001 - redact provider errors at the stream boundary
+            logger.warning("Order stream interrupted (%s)", type(exc).__name__)
+            yield stream_event("error", message="Tracking disconnected.")
+
+    return StreamingResponse(events(), media_type="text/event-stream")

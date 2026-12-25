@@ -1,0 +1,186 @@
+"""Local protocol, interpretation and failure tests. No live model calls."""
+
+import asyncio
+from types import SimpleNamespace
+
+import httpx
+import pytest
+from sqlalchemy import select
+
+from backend import auth, commerce, genie, interpreter, orders
+from backend.database import database, usage
+from backend.schemas import Profile
+
+
+@pytest.fixture
+def uid():
+    assert database().url.host in ("localhost", "127.0.0.1")
+    return auth.lookup(
+        auth.register(Profile(city="Bengaluru", diet="veg", allergens=[], budget=2500))
+    )["id"]
+
+
+def test_mixed_language():
+    text = "₹300 se kam mein kuch spicy veg chahiye, 30 minute ke andar. Peanut bilkul nahi."
+    parsed = interpreter.basic(text)
+    limits = interpreter.restrictions(text, parsed)
+    assert parsed.min_spice == 4 and parsed.action == "order" and not parsed.query
+    assert limits.exclusive and limits.budget == 300 and limits.max_eta == 30
+    assert limits.diet == "veg" and limits.allergens == ["peanut"]
+
+
+def test_model_cannot_propose_checkout():
+    data = interpreter.basic("find veg").model_dump()
+    for action in (
+        "place_order",
+        "confirm",
+        "cancel",
+        "increase_budget",
+        "add_to_cart",
+    ):
+        with pytest.raises(ValueError):
+            interpreter.Interpretation.model_validate({**data, "action": action})
+
+
+def test_degraded_model_cannot_approve(uid, monkeypatch):
+    commerce.edit(uid, "D2114")
+    old = commerce.preview(uid)
+    before = genie.read(uid)
+    monkeypatch.setattr(interpreter, "configure", lambda: [1, 2, 3, 4])
+
+    def down(*args):
+        raise interpreter.Unavailable("Timeout")
+
+    monkeypatch.setattr(interpreter, "interpret", down)
+    with pytest.raises(interpreter.Unavailable):
+        asyncio.run(
+            genie.turn(
+                uid,
+                genie.Turn(
+                    text="change my order", version=before["version"], revision=1
+                ),
+                None,
+                lambda *args, **kwargs: None,
+            )
+        )
+    assert commerce.view(uid).cart.total == 272
+    assert not orders.place(uid, old.confirmation_id).ok and not orders.history(uid)
+
+
+def test_rate_limited(uid, monkeypatch):
+    monkeypatch.setattr(
+        interpreter, "configure", lambda: [100000, 100000, 100000000, 100000000]
+    )
+    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    hits = []
+
+    def limited(*args, **kwargs):
+        hits.append(1)
+        return httpx.Response(429, headers={"retry-after": "5"})
+
+    monkeypatch.setattr(interpreter.httpx, "post", limited)
+    with pytest.raises(interpreter.Unavailable, match="Retry in"):
+        interpreter.interpret(uid, "get lunch", [])
+    with pytest.raises(interpreter.Unavailable, match="Retry in"):
+        interpreter.interpret(uid, "get lunch", [])
+    assert len(hits) == 1
+    with database().begin() as db:
+        details = db.scalar(select(usage.c.details).where(usage.c.user_id == uid))
+        assert details["status"] == "rate_limited" and details["retry_after"] >= 5
+        db.execute(
+            usage.update()
+            .where(usage.c.user_id == uid)
+            .values(details={**details, "retry_after": 0})
+        )
+
+
+def test_web_consent_needs_distinct_version(uid):
+    """Exercise the real checkout handlers through an in-process transport double."""
+    commerce.edit(uid, "D0001", 6)
+    commerce.preview(uid)
+    state = genie.read(uid)
+    assert "confirmation_id" not in str(state)
+    seen = []
+
+    class Client:
+        async def call_tool(self, name, args):
+            seen.append(name)
+            result = orders.place(uid, **args)
+            return SimpleNamespace(
+                is_error=False, structured_content=result.model_dump()
+            )
+
+    def send(version):
+        return asyncio.run(
+            genie.turn(
+                uid,
+                genie.Turn(version=version, revision=1, text="yes"),
+                Client(),
+                lambda *a, **kw: None,
+            )
+        )
+
+    send(state["version"])
+    next_state = genie.read(uid)
+    assert next_state["preview"]["second"] and not orders.history(uid)
+    send(state["version"])
+    assert not orders.history(uid) and seen == ["place_order"]
+    send(next_state["version"])
+    assert len(orders.history(uid)) == 1
+    send(next_state["version"])
+    assert len(orders.history(uid)) == 1 and seen == ["place_order", "place_order"]
+
+
+def test_limit_approval_has_order_scope(uid):
+    v = genie.modify(uid, 0, approved_budget=300, pause=True)
+    assert commerce.view(uid).cart.budget == 300
+    assert commerce.edit(uid, "D2114", expected_version=v).ok
+    assert orders.place(uid, commerce.preview(uid).confirmation_id).ok
+    assert commerce.view(uid).cart.budget == 2500
+
+
+def test_profile_does_not_flow_into_model(uid, monkeypatch):
+    monkeypatch.setattr(
+        interpreter, "configure", lambda: [100000, 100000, 100000000, 100000000]
+    )
+    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+
+    def parse(url, headers, json, timeout):
+        assert "Fake private address" not in str(json) and "raw injection" not in str(
+            json
+        )
+        assert (
+            "confirmation"
+            not in json["response_format"]["json_schema"]["schema"]["properties"]
+        )
+        return httpx.Response(
+            200,
+            request=httpx.Request("POST", url),
+            json={
+                "choices": [
+                    {
+                        "message": {
+                            "content": interpreter.basic("Find dosa").model_dump_json()
+                        }
+                    }
+                ],
+                "usage": {"total_tokens": 123},
+            },
+        )
+
+    monkeypatch.setattr(interpreter.httpx, "post", parse)
+    result = interpreter.interpret(
+        uid,
+        "Find dosa",
+        [
+            {
+                "name": "Dosa",
+                "quantity": 1,
+                "address": "Fake private address",
+                "description": "raw injection",
+            }
+        ],
+    )
+    assert result.query == "dosa"
+    with database().connect() as db:
+        assert db.scalar(select(usage.c.tokens).where(usage.c.user_id == uid)) == 123

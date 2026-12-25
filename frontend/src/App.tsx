@@ -15,6 +15,7 @@ import {
   Leaf,
 } from "lucide-react";
 import "./style.css";
+import { Genie } from "./Genie";
 
 const cities = ["Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune"];
 const allergies = [
@@ -172,7 +173,7 @@ function Preferences({
 
 function App() {
   const [page, setPage] = useState<
-    "loading" | "login" | "signup" | "browse" | "profile"
+    "loading" | "login" | "signup" | "browse" | "profile" | "genie"
   >("loading");
   const [user, setUser] = useState<Profile>(empty);
   const [draft, setDraft] = useState<Profile>(empty);
@@ -181,6 +182,7 @@ function App() {
   const [query, setQuery] = useState("");
   const [stores, setStores] = useState<Restaurant[]>([]);
   const [menu, setMenu] = useState<Menu | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
   function reset() {
     setStores([]);
     setQuery("");
@@ -190,6 +192,11 @@ function App() {
   async function browse(p: Profile) {
     reset();
     setUser(p);
+    setPage("genie");
+    setPicked(null);
+  }
+  async function catalogue() {
+    reset();
     setPage("browse");
     const response = await request("restaurants");
     setStores(response.restaurants);
@@ -239,7 +246,7 @@ function App() {
       await browse(await request("profile"));
     });
   }
-  const signedIn = page === "browse" || page === "profile";
+  const signedIn = page === "browse" || page === "profile" || page === "genie";
   return (
     <>
       <header>
@@ -253,6 +260,16 @@ function App() {
                 <MapPin size={16} />
                 {user.city}
               </span>
+              <Button
+                disabled={busy}
+                onClick={() => {
+                  setPicked(null);
+                  if (page === "genie") void run(catalogue);
+                  else setPage("genie");
+                }}
+              >
+                {page === "genie" ? "Menu" : "Genie"}
+              </Button>
               <Button
                 disabled={busy}
                 onClick={() => {
@@ -284,6 +301,13 @@ function App() {
       </header>
       {page === "loading" ? (
         <main className="wrap">Opening Twiggy…</main>
+      ) : page === "genie" ? (
+        <Genie
+          picked={picked}
+          clear={() => setPicked(null)}
+          city={user.city}
+          menu={() => run(catalogue)}
+        />
       ) : page !== "browse" ? (
         <main className="wrap enter">
           <section className="hero">
@@ -374,7 +398,7 @@ function App() {
                     ? "signup"
                     : page === "signup"
                       ? "login"
-                      : "browse",
+                      : "genie",
                 );
               }}
             >
@@ -415,6 +439,15 @@ function App() {
                         {d.eta_minutes} min
                       </span>
                     </div>
+                    <Button
+                      className="link addDish"
+                      onClick={() => {
+                        setPicked(d.id);
+                        setPage("genie");
+                      }}
+                    >
+                      Add to cart · {d.id}
+                    </Button>
                   </article>
                 ))}
               </div>
