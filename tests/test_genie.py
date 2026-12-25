@@ -139,6 +139,53 @@ def test_limit_approval_has_order_scope(uid):
     assert commerce.view(uid).cart.budget == 2500
 
 
+def test_refresh_expired_web_preview_once(uid, monkeypatch):
+    commerce.edit(uid, "D2114")
+    with monkeypatch.context() as ctx:
+        ctx.setattr(commerce, "TTL", -1)
+        original = commerce.preview(uid)
+    with database().connect() as db:
+        seen = commerce.read_state(db, uid)["version"]
+
+    class Client:
+        async def call_tool(self, name, args):
+            assert name == "preview_order"
+            return SimpleNamespace(
+                is_error=False,
+                structured_content=commerce.preview(uid, **args).model_dump(),
+            )
+
+    req = genie.Turn(action="preview", version=seen, revision=1)
+    asyncio.run(genie.turn(uid, req, Client(), lambda *args, **kwargs: None))
+    assert genie.read(uid)["preview"]
+    assert not orders.place(uid, original.confirmation_id).ok
+    assert not orders.history(uid)
+
+
+def test_edit_from_mcp_clears_old_retry(uid):
+    commerce.edit(uid, "D2114")
+    ws = genie.read(uid)
+    genie.modify(
+        uid,
+        ws["version"],
+        retry={"operation": "set", "dish_id": "D2114", "quantity": 2},
+    )
+    assert commerce.edit(uid, "D2114", operation="remove").ok
+    assert "retry" not in genie.read(uid, True)[0]
+
+
+def test_unverified_key_never_enables_chat(monkeypatch):
+    monkeypatch.setenv("GROQ_API_KEY", "test-only")
+    monkeypatch.delenv("GROQ_FREE_VERIFIED", raising=False)
+    assert interpreter.configure() is None
+    monkeypatch.setenv("GROQ_FREE_VERIFIED", "1")
+    for k in ("RPM", "RPD", "TPM", "TPD"):
+        monkeypatch.setenv("GROQ_" + k, "999999")
+    assert interpreter.configure() == [6, 75, 6500, 150000]
+    monkeypatch.setenv("GROQ_RPD", "1")
+    assert interpreter.configure()[1] == 1
+
+
 def test_profile_does_not_flow_into_model(uid, monkeypatch):
     monkeypatch.setattr(
         interpreter, "configure", lambda: [100000, 100000, 100000000, 100000000]

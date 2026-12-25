@@ -1,0 +1,19 @@
+Illustrative food photos from Wikimedia Commons
+Local copies of Wikimedia's 500 px JPEG thumbnails. No edits to the files.
+CSS crops the displayed previews. The same licenses apply to the respective images and crops.
+
+dosa.jpg — Mysore Masala Dosa by Arjunm101
+https://commons.wikimedia.org/wiki/File:Mysore_Masala_Dosa.jpg
+CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+
+paneer.jpg — Kadai paneer by Mahendra7148
+https://commons.wikimedia.org/wiki/File:Kadai_paneer.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+vada-pav.jpg — Mumbai Vada Pav by Ask27
+https://commons.wikimedia.org/wiki/File:Mumbai_Vada_Pav.jpg
+CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+
+chole.jpg — CHACHE DI HATTI chole bhature by Pecha tenzin
+https://commons.wikimedia.org/wiki/File:CHACHE_DI_HATTI_chole_bhature.jpg
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/

@@ -47,6 +47,7 @@ def locked(uid):
 
 def invalidate(state):
     state.pop("pending", None)
+    state.pop("retry", None)
     state["version"] = state.get("version", 0) + 1
 
 

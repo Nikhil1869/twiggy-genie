@@ -41,6 +41,7 @@ class Turn(Input):
         "add",
         "set",
         "remove",
+        "replace",
         "preview",
         "confirm",
         "view",
@@ -76,6 +77,10 @@ def client_for(request):
 def read(uid, private=False):
     with commerce.locked(uid) as (db, user, row, state):
         cart = commerce.current_cart(db, user, row, state)
+        # A turn must pass the original version to MCP. In particular, a
+        # refresh of an expired preview should issue a new ID in one click.
+        if private:
+            return state, cart
         pending = state.get("pending")
         if pending and (
             datetime.fromisoformat(pending["expires"]) <= commerce.now(db)
@@ -83,8 +88,6 @@ def read(uid, private=False):
         ):
             commerce.invalidate(state)
             pending = None
-        if private:
-            return state, cart
         preview = None
         if pending:
             preview = {
@@ -263,6 +266,14 @@ async def turn(uid, req, client, emit):
     edit = None
     selection = None
     qty = req.quantity
+    if action == "replace":
+        if len(cart.items) != 1 or not req.dish_id:
+            return "Which dish would you like to replace?"
+        edit = {
+            "operation": "replace",
+            "dish_id": cart.items[0].id,
+            "replace_dish_id": req.dish_id,
+        }
     if action in ("add", "set", "remove"):
         if not req.dish_id:
             return "Which dish should I change?"
@@ -335,7 +346,11 @@ async def turn(uid, req, client, emit):
                 "quantity": line.quantity,
             }
         elif action == "alternatives":
-            search = state.get("last_query") or {}
+            search = dict(state.get("last_query") or {})
+            if len(cart.items) == 1:
+                search["quantity"] = cart.items[0].quantity
+            elif cart.items:
+                search["restaurant_id"] = cart.items[0].restaurant_id
         elif action in ("search", "order"):
             search = {
                 "query": selection,
@@ -389,7 +404,7 @@ async def turn(uid, req, client, emit):
             await work(modify, uid, v + 1, retry=edit)
             return (
                 result["message"]
-                + " Your cart is unchanged. What new budget should I use for this order?"
+                + " Your cart is unchanged. To retry with a new limit, type “Set budget to ₹” followed by the amount."
             )
         return result["message"]
     if not result["cart"]["items"]:

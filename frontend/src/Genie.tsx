@@ -17,11 +17,33 @@ import {
 } from "lucide-react";
 import "./genie.css";
 
+const photos = [
+  ["Dosa", "dosa"],
+  ["Kadai Paneer", "paneer"],
+  ["Vada Pav", "vada-pav"],
+  ["Chole Bhature", "chole"],
+];
+function Photo({ name }: { name: string }) {
+  const photo = photos.find(([family]) =>
+    name.toLowerCase().includes(family.toLowerCase()),
+  );
+  if (!photo) return null;
+  return (
+    <img
+      className="dishPhoto"
+      loading="lazy"
+      alt={photo[0] + ", illustrative photo"}
+      src={"/food/" + photo[1] + ".jpg"}
+    />
+  );
+}
+
 type Dish = {
   id: string;
   name: string;
   price: number;
   restaurant_name: string;
+  restaurant_id: string;
   allergens: string[];
   rating: number;
   prep_minutes: number;
@@ -475,6 +497,18 @@ export function Genie({
                 <em>craving?</em>
               </h1>
               <p>Tell me your budget, diet and how soon you need it.</p>
+              <div className="ideas">
+                {photos.map(([name]) => (
+                  <Button
+                    key={name}
+                    disabled={busy}
+                    onClick={() => send("Find " + name)}
+                  >
+                    <Photo name={name} />
+                    {name}
+                  </Button>
+                ))}
+              </div>
               <div className="quick">
                 {["Spicy veg under ₹300", "Find paneer", "Jain food"].map(
                   (text) => (
@@ -521,41 +555,61 @@ export function Genie({
               <div className="choices">
                 {choices
                   .filter((d) => !cart.items.some((i) => i.id === d.id))
+                  .filter(
+                    (d) =>
+                      cart.items.length < 2 ||
+                      d.restaurant_id === cart.items[0].restaurant_id,
+                  )
                   .slice(0, cart.items.length ? 1 : 3)
-                  .map((d) => (
-                    <article className="card choice" key={d.id}>
-                      <small>
-                        {d.restaurant_name} · {d.id}
-                      </small>
-                      <h3>{d.name}</h3>
-                      <div className="meta">
-                        <span>
-                          <Star size={15} />
-                          {d.rating}
-                        </span>
-                        <span>
-                          <Clock3 size={15} />
-                          {d.eta_minutes} min
-                        </span>
-                        Spice {d.spice_level}/5
-                        <Button
-                          className="link"
-                          onClick={() =>
-                            send("Add " + d.name, {
-                              action: "add",
-                              dish_id: d.id,
-                            })
-                          }
-                        >
-                          Add · ₹{d.price}
-                        </Button>
-                      </div>
-                      <p>
-                        {d.veg_type} · Allergens ·{" "}
-                        {d.allergens.join(", ") || "None declared"}
-                      </p>
-                    </article>
-                  ))}
+                  .map((d) => {
+                    const swap =
+                      cart.items.length === 1 &&
+                      (cart.items[0].restaurant_id !== d.restaurant_id ||
+                        rows
+                          .at(-1)
+                          ?.question.toLowerCase()
+                          .includes("alternatives"));
+                    return (
+                      <article className="card choice" key={d.id}>
+                        <Photo name={d.name} />
+                        <small>
+                          {d.restaurant_name} · {d.id}
+                        </small>
+                        <h3>{d.name}</h3>
+                        <div className="meta">
+                          <span>
+                            <Star size={15} />
+                            {d.rating}
+                          </span>
+                          <span>
+                            <Clock3 size={15} />
+                            {d.eta_minutes} min
+                          </span>
+                          Spice {d.spice_level}/5
+                          <Button
+                            className="link"
+                            onClick={() =>
+                              send((swap ? "Swap for " : "Add ") + d.name, {
+                                action: swap ? "replace" : "add",
+                                dish_id: d.id,
+                              })
+                            }
+                          >
+                            {swap
+                              ? "Swap " +
+                                cart.items[0].id +
+                                " · ₹" +
+                                cart.items[0].quantity * d.price
+                              : "Add · ₹" + d.price}
+                          </Button>
+                        </div>
+                        <p>
+                          {d.veg_type} · Allergens ·{" "}
+                          {d.allergens.join(", ") || "None declared"}
+                        </p>
+                      </article>
+                    );
+                  })}
               </div>
             )}
           {!busy && cart.items.length > 0 && (
@@ -565,6 +619,7 @@ export function Genie({
               </small>
               {cart.items.map((d) => (
                 <div key={d.id} className="review">
+                  <Photo name={d.name} />
                   <strong>
                     {d.quantity} × {d.name} · ₹{d.subtotal}
                   </strong>
@@ -716,7 +771,15 @@ export function Genie({
             {ws.chat_enabled
               ? "Groq · English & Hinglish"
               : "Basic search & commands · Groq unavailable"}{" "}
-            · Simulated orders
+            · Simulated orders ·{" "}
+            <a
+              className="credits"
+              href="/food/credits.txt"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Photos
+            </a>
           </p>
         </div>
       </section>
