@@ -52,11 +52,31 @@ class Turn(Input):
         "reset",
     ] = "text"
     text: str = Field(default="", max_length=480)
+    greeted: bool = False
     version: int = Field(ge=0)
     revision: int = Field(ge=0)
     dish_id: str | None = Field(default=None, max_length=10)
     quantity: int = Field(default=1, ge=1, le=100, strict=True)
     order_id: str | None = Field(default=None, max_length=50)
+
+
+def greeting_reply(req: Turn, city: str) -> str | None:
+    """Match a whole greeting only. A food request after 'hi' still needs interpretation."""
+    if req.action != "text":
+        return None
+    text = " ".join(req.text.casefold().split()).strip(" .!,?।👋😊🙂")
+    match = re.fullmatch(
+        r"(hi+|hey+|hello+|good morning|good afternoon|good evening|namaste|namaskar|नमस्ते)"
+        r"(?:,? (?:there|genie|twiggy(?: genie)?|ji))?",
+        text,
+    )
+    if not match:
+        return None
+    if match[1] in {"namaste", "namaskar", "नमस्ते"}:
+        return f"Namaste! {city} mein aaj kya khane ka mann hai?"
+    if req.greeted:
+        return "Hi again! 👋 I’m here. You can ask me to find a dish, like “Show me dosa under ₹300.”"
+    return f"Hi! 👋 I’m Genie. What are you craving in {city} today?"
 
 
 def client_for(request):
@@ -438,16 +458,25 @@ async def genie(request: Request, req: Turn, user: auth.CurrentUser):
             queue.put_nowait(stream_event(kind, **data))
 
         async def execute():
+            greeting = greeting_reply(req, user["profile"]["city"])
             try:
-                async with asyncio.timeout(40), client_for(request) as client:
-                    message = await turn(uid, req, client, emit)
+                if greeting:
+                    message = greeting
+                else:
+                    async with asyncio.timeout(40), client_for(request) as client:
+                        message = await turn(uid, req, client, emit)
             except interpreter.Unavailable as exc:
                 message = str(exc)
             except Exception as exc:  # noqa: BLE001 - redact provider errors at the stream boundary
                 logger.warning("Agent turn interrupted (%s)", type(exc).__name__)
                 message = "I couldn't verify the result. Check the cart and order history before retrying."
             try:
-                emit("result", message=message, workspace=await work(read, uid))
+                emit(
+                    "result",
+                    message=message,
+                    greeting=bool(greeting),
+                    workspace=await work(read, uid),
+                )
             except Exception as exc:  # noqa: BLE001 - redact provider errors at the stream boundary
                 logger.warning("Workspace unavailable (%s)", type(exc).__name__)
                 emit(

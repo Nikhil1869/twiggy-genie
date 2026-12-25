@@ -91,6 +91,7 @@ type Trace = { name: string; status: string; message?: string; ms?: number };
 type Entry = {
   question: string;
   answer: string;
+  greeting?: boolean;
   trace: Trace[];
   language?: string;
 };
@@ -274,6 +275,7 @@ export function Genie({
   const [sheet, setSheet] = useState(false);
   const [expired, setExpired] = useState(false);
   const lock = useRef(false),
+    greetingReply = useRef<HTMLParagraphElement>(null),
     end = useRef<HTMLDivElement>(null);
   const update = (s: State) =>
     setWs((old) => (old && old.version > s.version ? old : s));
@@ -330,6 +332,10 @@ export function Genie({
     return () => source.close();
   }, [order?.order_id, order?.cancellable]);
   useEffect(() => {
+    if (rows.at(-1)?.greeting) {
+      greetingReply.current?.scrollIntoView({ block: "nearest" });
+      return;
+    }
     if (rows.length || ws?.preview)
       end.current?.scrollIntoView({ block: "end" });
   }, [rows, order?.order_id, busy, ws?.preview]);
@@ -355,7 +361,9 @@ export function Genie({
           version: state.version,
           revision: state.cart.revision,
           ...p,
-          ...(!p.action ? { text: label } : {}),
+          ...(!p.action
+            ? { text: label, greeted: rows.some((r) => r.greeting) }
+            : {}),
         }),
       });
       if (!response.ok || !response.body) throw Error("Service unavailable");
@@ -395,6 +403,7 @@ export function Genie({
             change((r) => ({
               ...r,
               answer: e.message,
+              greeting: e.greeting,
               language: r.language?.endsWith("…")
                 ? "Groq · unavailable"
                 : r.language,
@@ -544,7 +553,12 @@ export function Genie({
                   ))}
                 </details>
               )}
-              <p className="reply">{r.answer || "Checking…"}</p>
+              <p
+                className="reply"
+                ref={r.greeting && n === rows.length - 1 ? greetingReply : null}
+              >
+                {r.answer || "Checking…"}
+              </p>
             </div>
           ))}
           {!busy &&

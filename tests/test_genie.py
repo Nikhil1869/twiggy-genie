@@ -1,6 +1,7 @@
 """Local protocol, interpretation and failure tests. No live model calls."""
 
 import asyncio
+import json
 from types import SimpleNamespace
 
 import httpx
@@ -27,6 +28,49 @@ def test_mixed_language():
     assert parsed.min_spice == 4 and parsed.action == "order" and not parsed.query
     assert limits.exclusive and limits.budget == 300 and limits.max_eta == 30
     assert limits.diet == "veg" and limits.allergens == ["peanut"]
+
+
+def test_standalone_greetings():
+    def reply(text, **kw):
+        return genie.greeting_reply(
+            genie.Turn(text=text, revision=0, version=0, **kw), "Hyderabad"
+        )
+
+    for text in ("hi", "Hii!", "  Hey, Genie 👋", "Hello there", "Good morning"):
+        assert "Hyderabad" in reply(text)
+    assert "Hi again" in reply("hi", greeted=True)
+    assert "Namaste" in reply("namaste ji")
+    assert reply("hi, show me dosa") is None
+    assert reply("hi, no peanuts") is None
+    assert reply("hi", action="confirm") is None
+    assert reply("haan") is None
+
+
+def test_greeting_stream_preserves_preview_without_model_or_mcp(uid, monkeypatch):
+    commerce.edit(uid, "D2114")
+    preview = commerce.preview(uid)
+    before = genie.read(uid)
+
+    def unexpected(*args, **kwargs):
+        pytest.fail("Greeting reached MCP or language interpretation")
+
+    monkeypatch.setattr(genie, "client_for", unexpected)
+    monkeypatch.setattr(interpreter, "interpret", unexpected)
+
+    async def events():
+        req = genie.Turn(
+            text="hi", revision=before["cart"]["revision"], version=before["version"]
+        )
+        stream = await genie.genie(
+            None, req, {"id": uid, "profile": {"city": "Bengaluru"}}
+        )
+        return [json.loads(chunk[6:]) async for chunk in stream.body_iterator]
+
+    result = asyncio.run(events())
+    assert [event["type"] for event in result] == ["start", "result"]
+    assert result[-1]["greeting"] and result[-1]["message"].startswith("Hi!")
+    assert result[-1]["workspace"] == before and not orders.history(uid)
+    assert genie.read(uid, True)[0]["pending"]["id"] == preview.confirmation_id
 
 
 def test_model_cannot_propose_checkout():
