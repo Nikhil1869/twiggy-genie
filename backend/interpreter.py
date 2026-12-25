@@ -18,7 +18,10 @@ from backend.schemas import Limits
 
 MODEL = "openai/gpt-oss-20b"
 PROMPT = """Interpret one English or Hinglish food request. Return only the specified JSON.
-search = browse options, order = user wants a matching meal added for review (including chahiye, get me),
+search = browse options, compare, ask for suggestions, or a bare dish name.
+order = prepare a matching cart for review. A direct food request ("chahiye", "mangao", "get me")
+is an order even when the user specifies only preferences and leaves the dish open.
+If the user asks for options ("dikhao", "batao", "show me") use search instead.
 set = change quantity, milder = replace with a less spicy item in the same restaurant,
 clarify = vague, conflicting, unsupported or multiple distinct requests.
 Never place orders, approve, cancel or change a budget upward. Never assume consent.
