@@ -2,7 +2,9 @@
 
 [Open the demo](https://twiggy-genie-red-chi.vercel.app/) · [Architecture](ARCHITECTURE.md) · [Slice 2 verification](SLICE2.md) · [Slice 1](SLICE1.md) · [Engineering decisions](DECISIONS.md)
 
-Twiggy Genie is a simulated ordering demo with eight authenticated MCP tools, a streaming chat, a live cart and order tracking. Use only synthetic demo data. No money changes hands. Production currently uses limited English and Hinglish commands. The Groq adapter is disabled pending Free account verification. Official intent results and billed cost are unmeasured.
+Twiggy Genie is a simulated ordering demo with eight authenticated MCP tools, streaming chat, a live cart and order tracking. Use only synthetic demo data. No money changes hands. Production uses Groq Free with openai/gpt-oss-20b for natural English and Hinglish requests. Explicit confirmations, quantity controls and direct tools work without inference.
+
+On 25 December 2026 the live Hinglish check streamed four MCP calls and produced a preview in 1.735 seconds. It used one model request and 760 tokens. Groq confirmed the Free plan with no billing. See [verification notes](SLICE2.md) for scope and limitations. The official intent suite is still pending.
 
 ## Try the ordering flow
 

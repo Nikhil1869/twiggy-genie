@@ -7,7 +7,8 @@
 - Preserve the cart on a blocked edit. A retry is scoped to the proposal. A later MCP edit could leave an outdated retry available. Invalidation now discards it.
 - The initial preview pushed confirmation below the visible area. Show choices when selection is needed and scroll to the current review. A browser check initially targeted a hidden trace message. It now waits for the visible reply.
 - Checking expiry during a private read could advance the version just before a user clicked refresh. The preview tool now validates that request directly. A regression covers refreshing in one turn.
-- Keep model parsing separate from tool execution and permission to order. The server has no verified Groq credentials yet. Label basic mode explicitly and keep all direct tools usable. Record real inference results only after the Free account and limits are verified.
+- Keep model parsing separate from tool execution and permission to order. The first deployment used labeled basic mode. After checking the Groq Free plan and actual limits, enable the production secret with lower application quotas. Direct tools remain independent.
+- The first real model call interpreted a direct Hinglish food request as a search. The original smoke test would have selected the first result itself, hiding the difference. Clarify the distinction between requesting food and requesting options in the model prompt. Require the complete sequence of four streamed tool results from one turn. Checkout still requires separate user approval.
 
 ## Slice 1
 
