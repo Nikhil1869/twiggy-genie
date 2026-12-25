@@ -5,6 +5,168 @@
   padding: 20px 0;
   height: calc(100dvh - 80px);
 }
+.panelAnchor {
+  scroll-margin-top: 12px;
+}
+.deliveryCheck {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #f3f6ef;
+  border-radius: 10px;
+}
+.deliveryCheck svg {
+  display: inline;
+  vertical-align: middle;
+}
+.deliveryCheck .link {
+  font-weight: 650;
+}
+.card.chatActions {
+  padding: 18px;
+  display: grid;
+  gap: 14px;
+  margin-top: 10px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.chatActions h2 {
+  font-size: 24px;
+  line-height: 1.16;
+}
+.chatActions p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #485e57;
+}
+.chatActions .search {
+  margin: 0;
+  width: 100%;
+  max-width: none;
+}
+.chatActions input,
+.prefPanel select {
+  min-width: 0;
+  width: 100%;
+}
+.chatActions .primary,
+.chatActions .danger {
+  padding: 10px 16px;
+}
+.chatActions .quick .primary {
+  color: white;
+  background: var(--pine);
+}
+.chatActions .quick .danger {
+  color: white;
+  background: var(--rust);
+}
+.shortcuts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.shortcuts button,
+.smallAdd {
+  border-radius: 12px;
+  background: #edf3ea;
+  padding: 12px;
+  color: var(--pine);
+  text-align: left;
+  font-size: 14px;
+}
+.shortcuts button:hover,
+.smallAdd:hover {
+  background: #deeadb;
+}
+.actionList {
+  max-height: min(40dvh, 380px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.actionList:empty::before {
+  content: "No matches. Try another dish or clear the filter.";
+  font-size: 14px;
+}
+.actionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  width: 100%;
+  gap: 10px;
+  padding: 14px 6px;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+}
+.actionRow p {
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+button.actionRow:hover {
+  background: #f8f8f2;
+}
+.actionRow .quick,
+.bagActions {
+  margin-top: 12px;
+}
+.smallAdd {
+  flex-shrink: 0;
+  padding: 9px 12px;
+}
+.prefPanel {
+  display: grid;
+  gap: 14px;
+}
+.prefPanel .pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.prefPanel fieldset,
+.prefPanel label {
+  min-width: 0;
+}
+.prefPanel input,
+.prefPanel select {
+  padding: 9px;
+}
+.chatTop .link {
+  gap: 5px;
+}
+.composer > .quick {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.composer > .quick button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (max-width: 550px) {
+  .chatTop .link,
+  .chatTop .kicker {
+    font-size: 12px;
+  }
+  .chatTop,
+  .chatTop .split {
+    gap: 8px;
+  }
+  .chatTop .kicker {
+    letter-spacing: 0.03em;
+  }
+  .card.chatActions {
+    padding: 14px;
+  }
+  .shortcuts button {
+    font-size: 13px;
+    padding: 10px;
+    gap: 6px;
+  }
+  .prefPanel select {
+    font-size: 14px;
+  }
+}
 .conversation {
   display: flex;
   flex-direction: column;

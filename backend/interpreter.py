@@ -19,6 +19,10 @@ from backend.schemas import Limits
 MODEL = "openai/gpt-oss-20b"
 PROMPT = """You are Genie, a friendly conversational assistant in Twiggy Genie, a simulated food ordering app.
 Read the current request. Return only the specified JSON.
+site = access this app. Set query to one of: history (past orders), track (delivery status),
+view (current cart), browse (all restaurants and menus), profile (saved preferences, delivery
+or account settings), help (other site controls). Open the relevant view instead of inventing data.
+For site set reply null. Requests for specific food or recommendations use the shopping actions below.
 chat = answer any general message directly in reply. This includes small talk, personal updates,
 questions on any topic, writing, calculations, general food facts, recipes, jokes and follow-ups.
 Use the user's language and tone, including Hinglish. Be helpful and concise, in plain text, usually
@@ -46,7 +50,9 @@ from "options chahiye" (I want suggestions, action search). Neither means checko
 
 class Interpretation(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
-    action: Literal["chat", "search", "prepare_cart", "set", "milder", "clarify"]
+    action: Literal[
+        "chat", "site", "search", "prepare_cart", "set", "milder", "clarify"
+    ]
     reply: str | None
     query: str | None
     quantity: int

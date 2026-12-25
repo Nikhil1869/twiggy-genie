@@ -93,6 +93,8 @@ def check(origin, require_groq=False):
                 line for line in response.iter_lines() if line.startswith("data: ")
             )
             assert json.loads(first[6:])["order"]["order_id"] == ws["latest"]
+        ws, events = send(client, ws, action="review_cancel", order_id=ws["latest"])
+        assert any(e.get("kind_name") == "cancel" for e in events)
         ws, events = send(client, ws, action="cancel", order_id=ws["latest"])
         assert any(
             e["type"] == "order" and e["order"]["status"] == "CANCELLED" for e in events

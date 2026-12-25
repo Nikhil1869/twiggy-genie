@@ -153,8 +153,32 @@ def profile(user: CurrentUser):
 
 
 @router.put("/profile")
-def replace_profile(data: Profile, user: CurrentUser):
-    with database().begin() as conn:
+def replace_profile(
+    data: Profile, user: CurrentUser, expected_revision: int | None = None
+):
+    from backend import commerce
+
+    with commerce.locked(user["id"]) as (conn, current_user, cart, state):
+        if (
+            expected_revision is not None
+            and current_user["revision"] != expected_revision
+        ):
+            raise HTTPException(
+                409,
+                "Profile changed. Reopen your profile to review the latest settings.",
+            )
+        commerce.invalidate(state)
+        for key in (
+            "choices",
+            "references",
+            "excluded",
+            "last_query",
+            "approved_budget",
+            "budget_revision",
+        ):
+            state.pop(key, None)
+        if not cart["items"]:
+            state.pop("limits", None)
         conn.execute(
             users.update()
             .where(users.c.id == user["id"])

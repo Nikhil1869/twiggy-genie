@@ -68,6 +68,7 @@ def check(base):
         assert len(records) == 1 and records[0]["total"] == 2058
         current = c.get("/api/workspace").json()
         assert not current["cart"]["items"]
+        current = turn(current, action="review_cancel", order_id=records[0]["order_id"])
         turn(current, action="cancel", order_id=records[0]["order_id"])
         assert c.get("/api/orders").json()[0]["status"] == "CANCELLED"
         print(

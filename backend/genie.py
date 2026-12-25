@@ -7,7 +7,7 @@ import os
 import re
 import time
 from contextlib import AsyncExitStack
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 from uuid import uuid4
 
@@ -18,7 +18,7 @@ from mcp.client.oauth import BearerAuth
 from pydantic import Field
 from starlette.concurrency import run_in_threadpool as work
 
-from backend import auth, commerce, interpreter, orders
+from backend import auth, commerce, interpreter, orders, site
 from backend.schemas import Input
 
 router = APIRouter(prefix="/api")
@@ -56,6 +56,15 @@ class Turn(Input):
         "milder",
         "alternatives",
         "reset",
+        "help",
+        "profile",
+        "logout",
+        "history",
+        "browse",
+        "menu",
+        "review_cancel",
+        "review_clear",
+        "clear",
     ] = "text"
     text: str = Field(default="", max_length=480)
     greeted: bool = False
@@ -63,6 +72,8 @@ class Turn(Input):
     version: int = Field(ge=0)
     revision: int = Field(ge=0)
     dish_id: str | None = Field(default=None, max_length=10)
+    restaurant_id: str | None = Field(default=None, pattern=r"^R[0-9]{3}$")
+    query: str | None = Field(default=None, max_length=100)
     quantity: int = Field(default=1, ge=1, le=100, strict=True)
     order_id: str | None = Field(default=None, max_length=50)
 
@@ -140,6 +151,7 @@ def read(uid, private=False):
         return {
             "cart": cart.model_dump(),
             "version": state.get("version", 0),
+            "profile_revision": user["revision"],
             "preview": preview,
             "choices": state.get("choices", []),
             "excluded": state.get("excluded"),
@@ -149,7 +161,7 @@ def read(uid, private=False):
 
 
 def modify(uid, version, **fields):
-    with commerce.locked(uid) as (_, user, row, state):
+    with commerce.locked(uid) as (db, user, row, state):
         if state.get("version", 0) != version:
             raise interpreter.Unavailable(
                 "Cart changed in another window. Review the current cart."
@@ -160,6 +172,7 @@ def modify(uid, version, **fields):
                     "Remove existing items before starting a new request."
                 )
             for k in (
+                "references",
                 "limits",
                 "approved_budget",
                 "budget_revision",
@@ -181,10 +194,28 @@ def modify(uid, version, **fields):
             commerce.tighten(state, fields["limits"])
         if fields.get("pause"):
             commerce.invalidate(state)
-        for k in ("choices", "excluded", "retry", "last_query"):
+        if "review" in fields:
+            state["review"] = {
+                "target": fields["review"],
+                "expires": (
+                    commerce.now(db) + timedelta(seconds=commerce.TTL)
+                ).isoformat(),
+            }
+        for k in ("choices", "excluded", "retry", "last_query", "references"):
             if k in fields:
                 state[k] = fields[k]
         return state.get("version", 0)
+
+
+def consume_review(uid, version, target):
+    with commerce.locked(uid) as (db, _, _, state):
+        review = state.get("review")
+        if not review or version != state.get("version") or target != review["target"]:
+            return None
+        commerce.invalidate(state)
+        if datetime.fromisoformat(review["expires"]) <= commerce.now(db):
+            return None
+        return state["version"]
 
 
 def stream_event(kind, **data):
@@ -265,37 +296,117 @@ async def turn(uid, req, client, emit):
         if placed.get("order"):
             emit("order", order=placed["order"])
         return placed["message"]
-    if action == "text" and normalized in {
-        "preview",
-        "preview order",
-        "checkout",
-        "review order",
+    fields = {}
+    if action == "text":
+        matched, fields = site.command(text)
+        action = matched or action
+    if action in {"cancel", "clear"}:
+        target = (
+            ["cancel", req.order_id] if action == "cancel" else ["clear", cart.revision]
+        )
+        v = await work(consume_review, uid, v, target)
+        if v is None:
+            return "Review that action again before confirming."
+    elif state.get("review"):
+        v = await work(modify, uid, v, pause=True)
+    if action == "private":
+        return "Keep passwords and codes out of chat. Use the sign-in form for account access."
+    if action in {
+        "help",
+        "profile",
+        "logout",
+        "history",
+        "browse",
+        "menu",
+        "review_clear",
+        "review_cancel",
     }:
-        action = "preview"
+        if state.get("pending"):
+            v = await work(modify, uid, v, pause=True)
+        if action == "profile":
+            emit("panel", kind_name="profile", patch=fields)
+            return "Review your delivery details and preferences. Nothing changes until you save."
+        if action == "help":
+            emit("panel", kind_name="help")
+            return "What would you like to do? Choose a shortcut or type your request."
+        if action == "logout":
+            emit("panel", kind_name="logout")
+            return "Sign out of Twiggy? Your saved cart and orders will still be here."
+        if action == "review_clear":
+            if not cart.items:
+                return "Your cart is already empty."
+            await work(modify, uid, v, pause=True, review=["clear", cart.revision])
+            emit("panel", kind_name="clear")
+            return f"Clear your ₹{cart.total} cart and reset this order’s filters?"
+        if action == "history":
+            history = await work(orders.history, uid)
+            emit("panel", kind_name="history", orders=[o.model_dump() for o in history])
+            return (
+                "Here are your recent orders."
+                if history
+                else "You haven’t placed an order yet."
+            )
+        if action == "review_cancel":
+            oid = req.order_id or state.get("last_order")
+            if not oid:
+                return "You have no order to cancel."
+            data = await call("track_order", order_id=oid)
+            order = data.get("order")
+            if not order or not order["cancellable"]:
+                return "This order is unavailable for cancellation."
+            await work(modify, uid, v, pause=True, review=["cancel", oid])
+            emit("panel", kind_name="cancel", order=order)
+            return "Review this order before cancelling. Cancellation is permanent."
+        rid = req.restaurant_id or fields.get("restaurant_id")
+        if not rid:
+            query = req.query or fields.get("query")
+            stores = (await call("search_restaurants", query=query))["restaurants"]
+            if (
+                query
+                and len(stores) == 1
+                and stores[0]["name"].casefold() == query.casefold()
+            ):
+                rid = stores[0]["id"]
+            else:
+                await work(
+                    modify, uid, v, references=[], choices=[], excluded=None, pause=True
+                )
+                emit("panel", kind_name="browse", stores=stores, query=query or "")
+                return (
+                    "Pick a restaurant to see its full menu."
+                    if stores
+                    else "No open restaurants matched. Try another name or cuisine."
+                )
+        if not (await call("search_restaurants", restaurant_id=rid, open_only=False))[
+            "restaurants"
+        ]:
+            return "I couldn’t find that restaurant in your delivery city."
+        menu = await call("get_menu", restaurant_id=rid)
+        await work(
+            modify,
+            uid,
+            v,
+            references=[{"id": d["id"]} for d in menu["dishes"]],
+            choices=[],
+            excluded=None,
+            pause=True,
+        )
+        emit("panel", kind_name="menu", **menu)
+        return f"Here’s the full menu from {menu['restaurant']['name']}. I’ll check your restrictions when you add a dish."
     if action == "preview":
         return (
             await call(
                 "preview_order", expected_revision=cart.revision, expected_version=v
             )
         )["message"]
-    if action == "text" and normalized in {"view cart", "cart", "show cart"}:
-        action = "view"
     if action == "view":
-        return (await call("view_cart"))["message"]
-    if action == "text" and normalized in {
-        "track",
-        "track order",
-        "track my order",
-        "order status",
-    }:
-        action = "track"
-    if action == "text" and normalized in {
-        "cancel order",
-        "cancel my order",
-        "cancel this order",
-    }:
-        action = "cancel"
+        current = (await call("view_cart"))["cart"]
+        if not current["items"]:
+            return "Your cart is empty. Ask me to show the menu or tell me what you’re craving."
+        return f"Your cart totals ₹{current['total']}. You can change quantities, remove an item or check out here."
     if action in ("track", "cancel"):
+        if state.get("pending"):
+            await work(modify, uid, v, pause=True)
         oid = req.order_id or state.get("last_order")
         if not oid:
             return "Which order? Choose one from order history."
@@ -319,6 +430,20 @@ async def turn(uid, req, client, emit):
             await work(modify, uid, v, pause=True)
         return "Checkout paused. Your cart is unchanged."
     edit = None
+    if action == "clear":
+        if not cart.items:
+            return "Your cart is already empty."
+        edit = {"operation": "clear", "dish_id": cart.items[0].id}
+    if action == "text":
+        edit = site.cart_command(
+            text, cart, state.get("references", state.get("choices", []))
+        )
+        if edit is not None:
+            if not edit:
+                return "Which dish? Please use its dish ID, for example “remove D0001”."
+            if not 1 <= edit["quantity"] <= 100:
+                return "Choose between 1 and 100 portions."
+            action = "edit"
     selection = None
     qty = req.quantity
     if action == "replace":
@@ -375,6 +500,15 @@ async def turn(uid, req, client, emit):
                 emit("language", status="done", chat=parsed.action == "chat")
                 if parsed.action == "chat":
                     return parsed.reply.strip()
+                if parsed.action == "site":
+                    # A model can only open a view. Mutations always require explicit user input.
+                    view = parsed.query if parsed.query in site.VIEWS else "help"
+                    return await turn(
+                        uid,
+                        Turn(action=view, version=v, revision=cart.revision),
+                        client,
+                        emit,
+                    )
             else:
                 parsed = interpreter.basic(text)
                 emit("language", status="basic")
@@ -426,6 +560,7 @@ async def turn(uid, req, client, emit):
             uid,
             v,
             choices=options[:3],
+            references=[{"id": d["id"]} for d in options[:3]],
             excluded=data["excluded"],
             last_query=search,
         )

@@ -60,14 +60,14 @@ def get_menu(restaurant_id: str) -> Menu:
 def add_to_cart(
     dish_id: str,
     quantity: Annotated[int, Field(ge=1, le=100, strict=True)] = 1,
-    operation: Literal["add", "set", "remove", "replace"] = "add",
+    operation: Literal["add", "set", "remove", "replace", "clear"] = "add",
     replace_dish_id: str | None = None,
     expected_revision: int | None = None,
     constraints: Limits | None = None,
     request_id: Annotated[str, Field(max_length=100)] | None = None,
     expected_version: int | None = None,
 ) -> CartResult:
-    """Add, set, remove or atomically replace dish_id with replace_dish_id, preserving quantity on swaps. Pass stricter constraints here."""
+    """Add, set, remove or replace a dish, preserving quantity on swaps. For clear, supply a current dish_id and expected_revision after user review."""
     return commerce.edit(
         identity.get()["id"],
         dish_id,

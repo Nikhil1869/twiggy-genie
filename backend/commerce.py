@@ -48,6 +48,7 @@ def locked(uid):
 def invalidate(state):
     state.pop("pending", None)
     state.pop("retry", None)
+    state.pop("review", None)
     state["version"] = state.get("version", 0) + 1
 
 
@@ -165,9 +166,27 @@ def edit(
         invalidate(state)
         tighten(state, constraints)
         quantities = {i["id"]: i["quantity"] for i in row["items"]}
-        if operation in ("set", "remove", "replace") and dish_id not in quantities:
+        if (
+            operation in ("set", "remove", "replace", "clear")
+            and dish_id not in quantities
+        ):
             return reject("missing", "That line is no longer in your cart.")
-        if operation == "remove":
+        if operation == "clear":
+            if expected_revision is None:
+                return reject("stale", "Review the current cart before clearing it.")
+            quantities.clear()
+            for key in (
+                "references",
+                "limits",
+                "choices",
+                "excluded",
+                "last_query",
+                "approved_budget",
+                "budget_revision",
+                "previous",
+            ):
+                state.pop(key, None)
+        elif operation == "remove":
             del quantities[dish_id]
         elif operation == "replace":
             if not replace_dish_id or replace_dish_id == dish_id:
