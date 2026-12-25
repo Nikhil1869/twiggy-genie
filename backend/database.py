@@ -84,3 +84,31 @@ def database():
         hide_parameters=True,
         connect_args={"connect_timeout": 8},
     )
+
+
+# The user row is the first lock for all mutations, including profile changes.
+checkouts = Table(
+    "checkouts",
+    metadata,
+    Column("user_id", ForeignKey("users.id", ondelete="CASCADE"), primary_key=True),
+    Column("state", JSONB, nullable=False),
+)
+orders = Table(
+    "orders",
+    metadata,
+    Column("id", String, primary_key=True),
+    Column("user_id", ForeignKey("users.id"), nullable=False, index=True),
+    Column("confirmation_id", String, unique=True, nullable=False),
+    Column("snapshot", JSONB, nullable=False),
+    Column("placed_at", DateTime(timezone=True), nullable=False),
+    Column("cancelled_at", DateTime(timezone=True)),
+)
+usage = Table(
+    "model_usage",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("user_id", ForeignKey("users.id"), nullable=False, index=True),
+    Column("started_at", DateTime(timezone=True), nullable=False, index=True),
+    Column("tokens", Integer, nullable=False),
+    Column("details", JSONB, nullable=False),
+)

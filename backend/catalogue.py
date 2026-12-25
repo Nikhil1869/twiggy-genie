@@ -5,8 +5,9 @@ from collections import defaultdict
 
 from sqlalchemy import func, select
 
-from backend.database import database, dishes, restaurants
-from backend.schemas import Dish, Menu, Restaurant, Results
+from backend.constraints import combine, conflict, effective, over_budget
+from backend.database import checkouts, database, dishes, restaurants
+from backend.schemas import Dish, Matches, Menu, Restaurant, Results, Suggestion
 
 
 def location(conn, profile):
@@ -51,11 +52,19 @@ def search(
     max_eta=None,
     query=None,
     open_only=True,
+    user=None,
+    constraints=None,
+    min_spice=None,
+    max_spice=None,
+    restaurant_id=None,
+    quantity=1,
 ):
     r, d = restaurants.c, dishes.c
     stores = select(restaurants).where(r.city == profile["city"])
     if open_only:
         stores = stores.where(r.is_open)
+    if restaurant_id:
+        stores = stores.where(r.id == restaurant_id)
     if cuisine:
         stores = stores.where(func.lower(r.cuisine) == cuisine.strip().lower())
     if min_rating is not None:
@@ -65,15 +74,32 @@ def search(
         rows = {s["id"]: s for s in conn.execute(stores).mappings()}
         minutes = {k: travel(point, s) for k, s in rows.items()}
         matches = defaultdict(list)
-        candidates = select(d.restaurant_id, d.name, d.price, d.prep_minutes).where(
-            d.restaurant_id.in_(rows.keys())
-        )
+        suggestions, excluded = [], []
+        if user:
+            state = (
+                conn.scalar(
+                    select(checkouts.c.state).where(checkouts.c.user_id == user["id"])
+                )
+                or {}
+            )
+            limits = effective(user, state)
+            if constraints:
+                limits = combine(limits, constraints)
+        candidates = (
+            select(dishes)
+            if user
+            else select(d.restaurant_id, d.name, d.price, d.prep_minutes)
+        ).where(d.restaurant_id.in_(rows.keys()))
         if veg is not None:
             candidates = candidates.where(
                 (d.veg_type == "veg") if veg else (d.veg_type != "veg")
             )
         if max_price is not None:
             candidates = candidates.where(d.price <= max_price)
+        if min_spice is not None:
+            candidates = candidates.where(d.spice_level >= min_spice)
+        if max_spice is not None:
+            candidates = candidates.where(d.spice_level <= max_spice)
         for dish in conn.execute(candidates).mappings():
             key = dish["restaurant_id"]
             if max_eta is not None and dish["prep_minutes"] + minutes[key] > max_eta:
@@ -87,7 +113,33 @@ def search(
             ):
                 continue
             matches[key].append(dish)
+            if user and rows[key]["is_open"]:
+                eta = dish["prep_minutes"] + minutes[key]
+                if limits.max_eta and eta > limits.max_eta:
+                    continue
+                reason = conflict(dish, limits) or over_budget(
+                    dish["price"] * quantity, limits
+                )
+                option = Suggestion(
+                    **dish,
+                    restaurant_name=rows[key]["name"],
+                    eta_minutes=eta,
+                    travel_minutes=minutes[key],
+                    reason=reason,
+                )
+                (excluded if reason else suggestions).append(option)
     result = [summarize(rows[k], minutes[k], v) for k, v in matches.items()]
+    if user:
+        suggestions.sort(key=lambda x: (-x.rating, x.eta_minutes, x.price, x.id))
+        excluded.sort(
+            key=lambda x: ("allergen" not in x.reason, x.travel_minutes, x.price, x.id)
+        )
+        return Matches(
+            restaurants=sorted(result, key=lambda s: (-s.rating, s.id)),
+            location_basis=point[2],
+            suggestions=suggestions[:6],
+            excluded=excluded[0] if excluded else None,
+        )
     return Results(
         restaurants=sorted(result, key=lambda s: (-s.rating, s.id)),
         location_basis=point[2],

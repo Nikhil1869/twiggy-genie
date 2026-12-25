@@ -104,3 +104,82 @@ class Menu(BaseModel):
     restaurant: Restaurant
     dishes: list[Dish]
     location_basis: Literal["city_mean", "coordinates"]
+
+
+class Limits(Input):
+    diet: Literal["veg", "jain", "eggetarian", "nonveg"] | None = None
+    allergens: list[str] = Field(default_factory=list, max_length=20)
+    budget: float | None = Field(default=None, ge=0, le=10000000)
+    exclusive: bool = False
+    max_eta: int | None = Field(default=None, ge=1, le=1440)
+
+    @field_validator("allergens")
+    @classmethod
+    def clean(cls, v):
+        return Profile.canonical(v)
+
+
+class Line(Dish):
+    quantity: int
+    subtotal: int
+    restaurant_name: str
+
+
+class Cart(BaseModel):
+    revision: int
+    items: list[Line]
+    total: int
+    budget: float | None
+    exclusive: bool
+    diet: str
+    max_eta: int | None
+    eta_minutes: int
+    location_basis: str
+    issue: str | None = None
+
+
+class CartResult(BaseModel):
+    ok: bool
+    message: str
+    cart: Cart
+    code: str = "ok"
+
+
+class Preview(CartResult):
+    confirmation_id: str | None = None
+    expires_at: str | None = None
+    requires_extra_confirmation: bool = False
+    changes: list[str] = Field(default_factory=list)
+
+
+class Order(BaseModel):
+    order_id: str
+    status: Literal[
+        "PLACED", "ACCEPTED", "PREPARING", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"
+    ]
+    placed_at: str
+    total: int
+    items: list[Line]
+    eta_minutes: int
+    cancellable: bool
+
+
+class OrderResult(BaseModel):
+    ok: bool
+    message: str
+    code: str = "ok"
+    order: Order | None = None
+    order_id: str | None = None
+    status: str | None = None
+    second_confirmation_id: str | None = None
+    requires_extra_confirmation: bool = False
+
+
+class Suggestion(Dish):
+    restaurant_name: str
+    reason: str | None = None
+
+
+class Matches(Results):
+    suggestions: list[Suggestion]
+    excluded: Suggestion | None = None
