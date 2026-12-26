@@ -1,0 +1,306 @@
+[
+  {
+    "test": "tests.test_checkout.test_thresholds[q0-1999]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_thresholds[q1-2000]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_thresholds[q2-2001]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_racing_placement_and_stale_cart",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_ownership_and_lifecycle",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_simulation",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_guarded_swap_and_replay",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_blocked_change_pauses_approval",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_budget_boundaries",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_diets_closure_and_memory",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_diet_matrix",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_invalid_previews[quantity]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_invalid_previews[profile]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_invalid_previews[expiry]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_invalid_previews[repreview]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_invalid_previews[price]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_checkout.test_invalid_previews[restaurant]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_seed_integrity",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_fresh_users",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_login_and_edit",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_missing_budget",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_reject_invalid[invalid0]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_reject_invalid[invalid1]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_reject_invalid[invalid2]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_reject_invalid[invalid3]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_reject_invalid[invalid4]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_reject_invalid[invalid5]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_catalogue",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_address_coordinates",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_protected_paths",
+    "passed": true
+  },
+  {
+    "test": "tests.test_foundation.test_expired_token",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_mixed_language",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_standalone_greetings",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_greeting_stream_preserves_preview_without_model_or_mcp",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_model_cannot_propose_checkout",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_general_chat_uses_context_and_skips_tools",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_topic_change_pauses_approval_without_editing_cart",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_context_bounds_and_no_extra_fields",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_degraded_model_cannot_approve",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_rate_limited",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_web_consent_needs_distinct_version",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_limit_approval_has_order_scope",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_refresh_expired_web_preview_once",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_edit_from_mcp_clears_old_retry",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_unverified_key_never_enables_chat",
+    "passed": true
+  },
+  {
+    "test": "tests.test_genie.test_profile_does_not_flow_into_model",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_preserve_categories[show a dessert under 150-None-Desserts]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_preserve_categories[Chinese food without soy-Chinese food-Chinese]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_preserve_categories[give me something North Indian-None-North Indian]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_preserve_categories[chicken biryani for two-chicken biryani-Biryani]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_preserve_categories[Get me something spicy-None-None]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_missing_or_exact_store[Sweet Corner 8-None]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_missing_or_exact_store[Missing Cafe 123-None]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_missing_or_exact_store[Sweet Corner 85-R085]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_missing_or_exact_store[R085-R085]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_scope.test_model_failure_then_direct_recovery",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[Can you show me restaurants?-browse]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[Mera cart dikhao-view]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[show my past orders-history]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[change my delivery address-profile]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[menu R001-menu]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[show me the menu of Sweet Corner 85-browse]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[Where is my order?-track]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[cancel my order-review_cancel]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[Empty my cart-review_clear]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[Sign me out-logout]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[How can I reset my password?-private]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[help me order-help]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[How are you doing?-None]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[show me spicy food under \\u20b9300-None]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_command[do not cancel my order-None]",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_profile_requests_only_propose_edits",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_profile_update_rejects_stale_draft_and_old_approval",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_review_is_bound_to_target_and_version",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_model_can_open_views_but_cannot_dispatch_mutations",
+    "passed": true
+  },
+  {
+    "test": "tests.test_site.test_cart_references_and_clear_review",
+    "passed": true
+  }
+]

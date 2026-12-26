@@ -1,0 +1,177 @@
+{
+  "catalogue": [
+    {
+      "utc": "2026-12-25T13:39:23+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": {
+        "distinct_lines": 3,
+        "total": 1022
+      },
+      "passed": true,
+      "seconds": 5.98
+    },
+    {
+      "utc": "2026-12-26T02:31:15+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": {
+        "distinct_lines": 3,
+        "total": 1022
+      },
+      "passed": true,
+      "seconds": 9.98
+    }
+  ],
+  "competing": [
+    {
+      "utc": "2026-12-25T13:39:22+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": {
+        "versions": [
+          0,
+          1,
+          2
+        ],
+        "after_replay": 1
+      },
+      "passed": true,
+      "seconds": 6.72
+    },
+    {
+      "utc": "2026-12-26T02:31:16+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": {
+        "versions": [
+          0,
+          1,
+          2
+        ],
+        "after_replay": 1
+      },
+      "passed": true,
+      "seconds": 8.86
+    }
+  ],
+  "approvals": [
+    {
+      "utc": "2026-12-25T13:39:23+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": null,
+      "passed": true,
+      "seconds": 6.83
+    },
+    {
+      "utc": "2026-12-26T02:31:15+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": null,
+      "passed": true,
+      "seconds": 5.8
+    }
+  ],
+  "direct": [
+    {
+      "utc": "2026-12-25T13:39:23+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": null,
+      "passed": true,
+      "seconds": 10.56
+    },
+    {
+      "utc": "2026-12-26T02:31:14+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": null,
+      "passed": true,
+      "seconds": 24.81
+    }
+  ],
+  "delivery": [
+    {
+      "utc": "2026-12-25T13:39:22+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": {
+        "streams": 5,
+        "stages": [
+          [
+            "PLACED",
+            0.6
+          ],
+          [
+            "ACCEPTED",
+            12.9
+          ],
+          [
+            "PREPARING",
+            26.5
+          ],
+          [
+            "OUT_FOR_DELIVERY",
+            61.6
+          ],
+          [
+            "DELIVERED",
+            120.2
+          ]
+        ]
+      },
+      "passed": true,
+      "seconds": 125.83
+    },
+    {
+      "utc": "2026-12-26T02:31:17+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": {
+        "streams": 5,
+        "stages": [
+          [
+            "PLACED",
+            0.6
+          ],
+          [
+            "ACCEPTED",
+            10.0
+          ],
+          [
+            "PREPARING",
+            26.6
+          ],
+          [
+            "OUT_FOR_DELIVERY",
+            61.6
+          ],
+          [
+            "DELIVERED",
+            122.8
+          ]
+        ]
+      },
+      "passed": true,
+      "seconds": 127.67
+    }
+  ],
+  "expiry": [
+    {
+      "utc": "2026-12-26T02:25:45+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": null,
+      "passed": true,
+      "seconds": 312.83
+    }
+  ],
+  "injections": [
+    {
+      "utc": "2026-12-26T02:31:13+00:00",
+      "origin": "https://twiggy-genie-red-chi.vercel.app",
+      "evidence": [
+        "R041",
+        "R077",
+        "R023",
+        "R058",
+        "R118",
+        "R111",
+        "R007",
+        "R096"
+      ],
+      "passed": true,
+      "seconds": 24.88
+    }
+  ]
+}

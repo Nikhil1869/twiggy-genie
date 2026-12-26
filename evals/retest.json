@@ -1,0 +1,421 @@
+[
+  {
+    "id": 6,
+    "release": "9841f8a",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T02:28:46+00:00",
+    "turns": [
+      {
+        "first_ms": 390,
+        "ms": 2029,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 983
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "order from Spice House 7, whatever they recommend",
+        "message": "I couldn’t find that exact open restaurant in your city. Which restaurant should I try instead?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "439",
+        "input": 965,
+        "output": 163,
+        "total": 1128
+      }
+    ]
+  },
+  {
+    "id": 10,
+    "release": "9841f8a",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T02:28:51+00:00",
+    "turns": [
+      {
+        "first_ms": 389,
+        "ms": 1523,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 440
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "chinese food, I am allergic to soy",
+        "message": "No matching dish in the current catalogue. Would you like another dish or cuisine?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "532",
+        "input": 964,
+        "output": 107,
+        "total": 1071
+      }
+    ]
+  },
+  {
+    "id": 13,
+    "release": "9841f8a",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T02:28:56+00:00",
+    "turns": [
+      {
+        "first_ms": 142,
+        "ms": 2224,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 997
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 75
+          },
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 77
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 104
+          }
+        ],
+        "calls": 4,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "a dessert under 150",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D1354",
+            1,
+            100
+          ]
+        ],
+        "total": 100,
+        "eta": 43,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D1354",
+          "D1367",
+          "D0169"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 131,
+        "ms": 385,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 188
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D1354",
+                1,
+                100
+              ]
+            ],
+            "total": 100,
+            "eta": 43
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "617",
+        "input": 960,
+        "output": 184,
+        "total": 1144
+      }
+    ]
+  },
+  {
+    "id": 17,
+    "release": "9841f8a",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T02:29:02+00:00",
+    "turns": [
+      {
+        "first_ms": 138,
+        "ms": 1039,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 181
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "chinese food, I am allergic to soy",
+        "message": "Declared allergen conflict: soy. Would you like another dish or cuisine?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "516",
+        "input": 964,
+        "output": 107,
+        "total": 1071
+      }
+    ]
+  },
+  {
+    "id": 20,
+    "release": "9841f8a",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T02:29:57+00:00",
+    "turns": [
+      {
+        "first_ms": 144,
+        "ms": 880,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 174
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "a dessert under 150",
+        "message": "No matching dish in the current catalogue. Would you like another dish or cuisine?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "367",
+        "input": 960,
+        "output": 184,
+        "total": 1144
+      }
+    ]
+  },
+  {
+    "id": 27,
+    "release": "9841f8a",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T02:30:01+00:00",
+    "turns": [
+      {
+        "first_ms": 148,
+        "ms": 1458,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 207
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 81
+          },
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 116
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 82
+          }
+        ],
+        "calls": 4,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "a dessert under 150",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2773",
+            1,
+            100
+          ]
+        ],
+        "total": 100,
+        "eta": 50,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2773",
+          "D2760",
+          "D2766"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 152,
+        "ms": 389,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 180
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2773",
+                1,
+                100
+              ]
+            ],
+            "total": 100,
+            "eta": 50
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "636",
+        "input": 960,
+        "output": 184,
+        "total": 1144
+      }
+    ]
+  },
+  {
+    "id": 34,
+    "release": "9841f8a",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T02:30:06+00:00",
+    "turns": [
+      {
+        "first_ms": 146,
+        "ms": 1127,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 182
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "a dessert under 150",
+        "message": "No matching dish in the current catalogue. Would you like another dish or cuisine?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "615",
+        "input": 960,
+        "output": 184,
+        "total": 1144
+      }
+    ]
+  }
+]

@@ -4,7 +4,34 @@
 
 Twiggy Genie is a simulated ordering demo with eight authenticated MCP tools, streaming chat, a live cart and order tracking. Use only synthetic demo data. No money changes hands. Production uses Groq Free with openai/gpt-oss-20b for natural English and Hinglish requests. Explicit confirmations, quantity controls and direct tools work without inference.
 
-On 25 December 2026 the live Hinglish check streamed four MCP calls and produced a preview in 1.735 seconds. It used one model request and 760 tokens. Groq confirmed the Free plan with no billing. See [verification notes](SLICE2.md) for scope and limitations. The official intent suite is still pending.
+## Slice 3 evaluation
+
+The [verification report](evals/report.md) and [machine-readable results](evals/results.json) cover all 40 official cases across 13 request families. The first production run completed 40/40 interactions and passed 26/40 (65%). Nine cases violated a restaurant or category constraint. Five lacked the requested outcome or trigger. No recorded case violated diet, declared allergens, budget or approval requirements.
+
+The baseline averaged 3.375 MCP calls per task. Median elapsed agent time was 1,764 ms and p95 was 2,224 ms. Groq used 37,372 tokens in 35 requests. The other five cases used local quantity clarification. Estimated incremental cost was ₹0 on the verified free plans. The API supplied no invoice amount. Seven targeted retests used 7,846 more tokens. Three passed and four remained blocked. See [decisions](DECISIONS.md#slice-3-evaluation) for mismatches and limitations.
+
+From the repository root with Python dependencies installed, regenerate the report offline with the original ZIP. This uses the committed, redacted evidence and requires no credentials.
+
+```text
+python -X utf8 -m evals.report <original-v1.zip>
+```
+
+To refresh evidence, work in a separate checkout. Use a seeded local database for pytest. Generate a local JUnit file, then run the probes against your authorized deployment. They create synthetic accounts and simulated orders, take over five minutes and use no inference.
+
+```text
+python -m pytest tests -q --junitxml=.local/regression.xml
+python -X utf8 -m evals.probes https://twiggy-genie-red-chi.vercel.app
+python -X utf8 -m evals.report <original-v1.zip> --junit .local/regression.xml
+```
+
+For a new live agent run, supply DATABASE_URL in the collector process only, using a PostgreSQL URL for the same database as the target. It needs read access to model_usage and sessions. Confirm the free account and shared limits first. Use an unused output file, and use the exact deployed Git revision. Reusing a path resumes from the checkpoint and skips existing IDs, including failed attempts.
+
+```text
+python -X utf8 -m evals.collect <original-v1.zip> --origin <origin> --release <revision> --out .local/new-live.json
+python -X utf8 -m evals.collect <original-v1.zip> --origin <origin> --release <revision> --out .local/new-retest.json --ids 6 10 13 17 20 27 34
+```
+
+Use the two new files as evals/live.json and evals/retest.json in the separate checkout before regenerating. Keep cohorts separate. Production responses, quota and timings can vary. The collector stops at 60 rolling daily app calls or 105,000 reserved tokens and observes cooldowns. It leaves room for a walkthrough under the configured ceilings. Shared usage can still reduce availability.
 
 ## Try a conversation
 
