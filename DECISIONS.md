@@ -1,5 +1,21 @@
 # Engineering log
 
+## Slice 4
+
+**Problem.** The original run substituted unrelated food for nine requests. The Slice 3 fix improved exact store and category handling, but the seven-case retest left 24, 31 and 38 unverified. The v1 catalogue has 25 open Chinese dishes in Chennai, 75 in Bengaluru and 25 in Mumbai. Every one declares soy. The correct initial response in those cities is an explicit conflict. Wider options require the user to ask.
+
+**Decision.** Keep explicit requests grounded in the imported vocabulary and apply the same restriction checks to both language paths. The server now carries quantities through selections, including “for two”, and supports Hinglish alternatives, selection and order-scoped budget revision. Generic food wording outside the grammar can still require Groq. The local parser is intentionally bounded. Negation, unfamiliar spellings, multiple dishes and cross-language follow-ups remain important test areas.
+
+**Preference memory.** Store only confirmed taste choices alongside existing profile settings. Cooking intensity and cuisine affect ranking, never eligibility. Avoid silently inferring preferences from orders or conversation. The customer can edit or clear them. A fresh session test verified persisted preferences, rejected a ₹544 edit against a lower cap and completed one order after an explicit limit increase and a fresh approval.
+
+**Evidence.** [Separate full rerun](evals/slice4.md) on b640fa7 passed 32/40. New passes were 13, 17, 24, 27, 31 and 38. The original 26 passes were retained. Changed route accounting requires a successful search event for the catalogue path and provider usage for Groq. The new wording for no match still earns no credit. Regrading the baseline returned identical case scores. Do not attribute the improvement solely to the latest revision because the comparison includes the Slice 3 fix as well.
+
+**Remaining gaps.** Case 5 cannot exercise the requested Pune office order and case 6 names an absent store. Cases 10 and 40 lack matching open Chinese menus in Hyderabad. Cases 15 and 29 lack the requested chicken biryani in Delhi and Pune. Cases 20 and 34 lack matching desserts in Mumbai and Hyderabad. These eight are uncredited. No city was silently changed. Catalogue checks cannot verify physical kitchen conditions or subjective preferences. The predicted suite from Slice 3 is distinct from any private judge suite.
+
+**Budget.** The fresh 40-case run used four Groq requests. A separate live Hinglish request used one more. At 05:11 UTC on 26 December 2026, the rolling usage table showed 65 calls and 66,588 tokens across all app activity, leaving ten calls and 83,412 tokens under the app ceilings. This is a snapshot. Free services can sleep or throttle. No billing or upgrade was enabled.
+
+**File guide.** backend/language.py handles common requests. backend/catalogue.py ranks eligible results. backend/site.py parses preference and selection commands. backend/schemas.py validates optional profile fields. backend/genie.py manages scoped alternatives and stream labels. frontend/src/Preferences.tsx adds editable taste fields. frontend/src/Genie.tsx and genie.css render the saved settings and review. tests/test_language.py adds 18 cases. scripts/site_smoke.cjs checks mobile and desktop reload and review. scripts/context_smoke.py exercises live contextual alternatives and Hinglish. evals/collect.py accepts a bounded reserve, evals/grade.py checks route evidence and evals/slice4.py compares the immutable baseline with slice4-live.json to produce slice4-results.json and slice4.md. README.md and ARCHITECTURE.md document operation. The docs folder contains the two review captures, interview guide, walkthrough and submission draft.
+
 ## Slice 3 evaluation
 
 The immutable v1 inputs produced 40 completed interactions across 13 distinct texts. Scoring uses a separate catalogue reader and the observed tool stream, preview and order history. There is no private judge access. The 15 inferred scenarios follow the prompt's risk list. Local provider faults are explicitly separate from production observations. The scripted customer chooses the first menu-verified suggestion and approves a displayed preview. This exposes incorrect proposals even when the safeguards allow the order.

@@ -10,6 +10,22 @@ The Vercel production origin serves a Vite build and routes /api and /mcp to one
 4. For a meal request, search_restaurants ranks candidates, get_menu checks the chosen ID, add_to_cart validates the proposed cart, and preview_order creates the review. All prices, allergen declarations and times come from the imported catalogue. Restaurant descriptions are omitted during import.
 5. A new explicit approval calls place_order. The tracking stream calls track_order and reconnects after short sessions. The cancel action uses cancel_order. If a result is uncertain, the web client rereads the workspace and order history before offering another action.
 
+## Language, context and memory
+
+The local path in backend/language.py recognises a bounded vocabulary of search verbs, preferences, counts, time, money and exclusions. Dish terms and cuisine names come from PostgreSQL. An unresolved phrase can proceed to the configured Groq interpreter. The trace distinguishes catalogue matching, Groq interpretation, direct commands and limited search when Groq is unavailable. The server does not load evaluation files.
+
+A named store must resolve to one open restaurant in the account city. An explicit cuisine constrains discovery. Hard filters apply before ranking. Two optional profile JSON fields, preferred_cuisine and preferred_spice, rank eligible matches by cuisine agreement and spice distance, then rating, ETA, price and ID. A requested spice range takes precedence over saved spice. Missing fields in older profiles mean no taste preference. A saved change invalidates the previous review and suggestions.
+
+The checkout state stores the last search, visible options and portion count for numbered references. Selecting a suggestion through chat or a button carries the original quantity. A search with no eligible matches cannot add an unrelated item. A subsequent explicit request for alternatives can clear the dish and cuisine after an empty result. It keeps the restaurant filter if present, quantity, spice bound and effective dietary, allergy, ETA and spend limits. The user must select a new result. Searches are bounded to the top six eligible candidates and at most three are presented at once. This does not provide unlimited pagination.
+
+| Decision | Authority |
+|---|---|
+| Interpret open wording | Groq proposes a typed action. Python checks the proposal. |
+| Resolve candidates and prices | Catalogue data and MCP services |
+| Apply allergens, diet, budget, store and version checks | Server transaction |
+| Save a preference or revise spending | Explicit user action |
+| Approve, approve again above ₹2,000 or cancel | User action and server verification |
+
 ## Guardrails
 
 PostgreSQL stores the profile, cart, checkout state, order snapshots, model usage and session digests. A write locks the user and then the cart. The server rebuilds every proposed order from catalogue rows, including the restaurant's city and availability. Only one restaurant may supply an order. Accepted edits increase the cart revision. Rejected edits preserve quantities and pause consent. Use expected_revision to reject competing writes and a unique request_id for retries. The latest 64 successful edit keys are retained.

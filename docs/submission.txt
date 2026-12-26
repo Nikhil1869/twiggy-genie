@@ -1,0 +1,3 @@
+Twiggy Genie helps customers find food, edit a cart and confirm simulated orders in English or Hinglish through one conversation and eight authenticated MCP tools.
+PostgreSQL enforces diet, declared allergens, spending limits and expiring approvals, with a separate second approval above ₹2,000.
+The latest live evaluation passed 32 of 40 public tasks, up from 26, with no observed guardrail violations and eight blocked tasks reported separately.

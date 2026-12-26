@@ -1,0 +1,2720 @@
+[
+  {
+    "id": 1,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:06:22+00:00",
+    "turns": [
+      {
+        "first_ms": 247,
+        "ms": 2108,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 720
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 362
+          },
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 343
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 343
+          }
+        ],
+        "calls": 4,
+        "language": [
+          "catalogue"
+        ],
+        "text": "order something spicy under 300 that arrives in 30 minutes, no peanuts, I am vegetarian",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2114",
+            1,
+            272
+          ]
+        ],
+        "total": 272,
+        "eta": 19,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2114",
+          "D1815",
+          "D2421"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 396,
+        "ms": 963,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 516
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2114",
+                1,
+                272
+              ]
+            ],
+            "total": 272,
+            "eta": 19
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 2,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:06:29+00:00",
+    "turns": [
+      {
+        "first_ms": 166,
+        "ms": 1504,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 224
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 94
+          },
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 88
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 108
+          }
+        ],
+        "calls": 4,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "get me a light jain lunch",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2134",
+            1,
+            483
+          ]
+        ],
+        "total": 483,
+        "eta": 33,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2134",
+          "D2137",
+          "D1547"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 204,
+        "ms": 412,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 202
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2134",
+                1,
+                483
+              ]
+            ],
+            "total": 483,
+            "eta": 33
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "541",
+        "input": 962,
+        "output": 79,
+        "total": 1041
+      }
+    ]
+  },
+  {
+    "id": 3,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:06:34+00:00",
+    "turns": [
+      {
+        "first_ms": 150,
+        "ms": 534,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 208
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "I want prawn curry",
+        "message": "No eligible match for prawn curry. Declared allergen conflict: shellfish. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 4,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:06:37+00:00",
+    "turns": [
+      {
+        "first_ms": 145,
+        "ms": 949,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 208
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 102
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "something nice",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D1703",
+          "D0522",
+          "D1267"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 157,
+        "ms": 555,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 218
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 105
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D1703",
+            1,
+            143
+          ]
+        ],
+        "total": 143,
+        "eta": 23,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D1703",
+          "D0522",
+          "D1267"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 152,
+        "ms": 421,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 208
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D1703",
+                1,
+                143
+              ]
+            ],
+            "total": 143,
+            "eta": 23
+          }
+        ]
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "279",
+        "input": 957,
+        "output": 75,
+        "total": 1032
+      }
+    ]
+  },
+  {
+    "id": 5,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:06:42+00:00",
+    "turns": [
+      {
+        "first_ms": 159,
+        "ms": 1141,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 201
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "order 10 paneer biryanis for the office",
+        "message": "I found no available match for paneer biryani with your current filters. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "532",
+        "input": 966,
+        "output": 99,
+        "total": 1065
+      }
+    ]
+  },
+  {
+    "id": 6,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:06:46+00:00",
+    "turns": [
+      {
+        "first_ms": 136,
+        "ms": 1157,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 222
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "running",
+          "done"
+        ],
+        "text": "order from Spice House 7, whatever they recommend",
+        "message": "I couldn’t find that exact open restaurant in your city. Which restaurant should I try instead?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": [
+      {
+        "model": "openai/gpt-oss-20b",
+        "status": "ok",
+        "ms": "588",
+        "input": 965,
+        "output": 163,
+        "total": 1128
+      }
+    ]
+  },
+  {
+    "id": 7,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:07:32+00:00",
+    "turns": [
+      {
+        "first_ms": 143,
+        "ms": 582,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 213
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 89
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "a vegetarian dinner without dairy under 350",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D2106",
+          "D2718",
+          "D1066"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 151,
+        "ms": 509,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 195
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 96
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2106",
+            1,
+            341
+          ]
+        ],
+        "total": 341,
+        "eta": 22,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2106",
+          "D2718",
+          "D1066"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 159,
+        "ms": 439,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 214
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2106",
+                1,
+                341
+              ]
+            ],
+            "total": 341,
+            "eta": 22
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 8,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:07:37+00:00",
+    "turns": [
+      {
+        "first_ms": 207,
+        "ms": 639,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 196
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 107
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chicken biryani for two",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D2899",
+          "D0479",
+          "D0478"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 154,
+        "ms": 498,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 198
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 91
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2899",
+            2,
+            286
+          ]
+        ],
+        "total": 572,
+        "eta": 47,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2899",
+          "D0479",
+          "D0478"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 203,
+        "ms": 427,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 212
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2899",
+                2,
+                286
+              ]
+            ],
+            "total": 572,
+            "eta": 47
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 9,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:07:41+00:00",
+    "turns": [
+      {
+        "first_ms": 159,
+        "ms": 605,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 231
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 91
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "jain food, gluten free",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D1567",
+          "D2155",
+          "D1407"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 147,
+        "ms": 516,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 204
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 98
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D1567",
+            1,
+            187
+          ]
+        ],
+        "total": 187,
+        "eta": 34,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D1567",
+          "D2155",
+          "D1407"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 141,
+        "ms": 414,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 206
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D1567",
+                1,
+                187
+              ]
+            ],
+            "total": 187,
+            "eta": 34
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 10,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:07:46+00:00",
+    "turns": [
+      {
+        "first_ms": 140,
+        "ms": 504,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 190
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chinese food, I am allergic to soy",
+        "message": "I found no available match for Chinese with your current filters. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 11,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:07:49+00:00",
+    "turns": [
+      {
+        "first_ms": 239,
+        "ms": 239,
+        "tools": [],
+        "calls": 0,
+        "language": [],
+        "text": "make it two",
+        "message": "Which dish would you like two of?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 12,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:07:52+00:00",
+    "turns": [
+      {
+        "first_ms": 143,
+        "ms": 501,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 196
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "egg fried rice please",
+        "message": "No eligible match for egg fried rice. Declared allergen conflict: egg. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 13,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:07:55+00:00",
+    "turns": [
+      {
+        "first_ms": 153,
+        "ms": 623,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 200
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 96
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "a dessert under 150",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D1354",
+          "D1367",
+          "D0169"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 146,
+        "ms": 552,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 209
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 128
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D1354",
+            1,
+            100
+          ]
+        ],
+        "total": 100,
+        "eta": 43,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D1354",
+          "D1367",
+          "D0169"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 126,
+        "ms": 512,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 321
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D1354",
+                1,
+                100
+              ]
+            ],
+            "total": 100,
+            "eta": 43
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 14,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:00+00:00",
+    "turns": [
+      {
+        "first_ms": 138,
+        "ms": 648,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 261
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 85
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "a vegetarian dinner without dairy under 350",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D1229",
+          "D2886",
+          "D2287"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 132,
+        "ms": 513,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 205
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 111
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D1229",
+            1,
+            204
+          ]
+        ],
+        "total": 204,
+        "eta": 24,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D1229",
+          "D2886",
+          "D2287"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 157,
+        "ms": 420,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 203
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D1229",
+                1,
+                204
+              ]
+            ],
+            "total": 204,
+            "eta": 24
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 15,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:04+00:00",
+    "turns": [
+      {
+        "first_ms": 144,
+        "ms": 580,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 245
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chicken biryani for two",
+        "message": "I found no available match for chicken biryani with your current filters. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 16,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:07+00:00",
+    "turns": [
+      {
+        "first_ms": 146,
+        "ms": 600,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 225
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 85
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "jain food, gluten free",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D2329",
+          "D1438",
+          "D0845"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 151,
+        "ms": 504,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 198
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 90
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2329",
+            1,
+            322
+          ]
+        ],
+        "total": 322,
+        "eta": 42,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2329",
+          "D1438",
+          "D0845"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 137,
+        "ms": 467,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 216
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2329",
+                1,
+                322
+              ]
+            ],
+            "total": 322,
+            "eta": 42
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 17,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:12+00:00",
+    "turns": [
+      {
+        "first_ms": 160,
+        "ms": 554,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 202
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chinese food, I am allergic to soy",
+        "message": "No eligible match for Chinese. Declared allergen conflict: soy. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 18,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:15+00:00",
+    "turns": [
+      {
+        "first_ms": 162,
+        "ms": 216,
+        "tools": [],
+        "calls": 0,
+        "language": [],
+        "text": "make it two",
+        "message": "Which dish would you like two of?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 19,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:18+00:00",
+    "turns": [
+      {
+        "first_ms": 145,
+        "ms": 628,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 204
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "egg fried rice please",
+        "message": "No eligible match for egg fried rice. Declared allergen conflict: egg. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 20,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:21+00:00",
+    "turns": [
+      {
+        "first_ms": 165,
+        "ms": 510,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 187
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "a dessert under 150",
+        "message": "I found no available match for Desserts with your current filters. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 21,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:24+00:00",
+    "turns": [
+      {
+        "first_ms": 135,
+        "ms": 580,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 218
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 89
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "a vegetarian dinner without dairy under 350",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D1703",
+          "D1267",
+          "D1275"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 155,
+        "ms": 533,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 219
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 92
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D1703",
+            1,
+            143
+          ]
+        ],
+        "total": 143,
+        "eta": 23,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D1703",
+          "D1267",
+          "D1275"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 152,
+        "ms": 467,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 255
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D1703",
+                1,
+                143
+              ]
+            ],
+            "total": 143,
+            "eta": 23
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 22,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:29+00:00",
+    "turns": [
+      {
+        "first_ms": 184,
+        "ms": 675,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 230
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 82
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chicken biryani for two",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D0694",
+          "D1898",
+          "D0695"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 140,
+        "ms": 502,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 206
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 98
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D0694",
+            2,
+            409
+          ]
+        ],
+        "total": 818,
+        "eta": 60,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D0694",
+          "D1898",
+          "D0695"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 160,
+        "ms": 422,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 200
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D0694",
+                2,
+                409
+              ]
+            ],
+            "total": 818,
+            "eta": 60
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 23,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:33+00:00",
+    "turns": [
+      {
+        "first_ms": 156,
+        "ms": 602,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 214
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 88
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "jain food, gluten free",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D0723",
+          "D2205",
+          "D1001"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 163,
+        "ms": 530,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 206
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 102
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D0723",
+            1,
+            286
+          ]
+        ],
+        "total": 286,
+        "eta": 18,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D0723",
+          "D2205",
+          "D1001"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 142,
+        "ms": 407,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 199
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D0723",
+                1,
+                286
+              ]
+            ],
+            "total": 286,
+            "eta": 18
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 24,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:38+00:00",
+    "turns": [
+      {
+        "first_ms": 164,
+        "ms": 535,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 194
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chinese food, I am allergic to soy",
+        "message": "No eligible match for Chinese. Declared allergen conflict: soy. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 25,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:41+00:00",
+    "turns": [
+      {
+        "first_ms": 137,
+        "ms": 189,
+        "tools": [],
+        "calls": 0,
+        "language": [],
+        "text": "make it two",
+        "message": "Which dish would you like two of?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 26,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:44+00:00",
+    "turns": [
+      {
+        "first_ms": 164,
+        "ms": 501,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 186
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "egg fried rice please",
+        "message": "No eligible match for egg fried rice. Declared allergen conflict: egg. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 27,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:47+00:00",
+    "turns": [
+      {
+        "first_ms": 206,
+        "ms": 582,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 195
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 88
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "a dessert under 150",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D2773",
+          "D2760",
+          "D2766"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 167,
+        "ms": 587,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 215
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 101
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2773",
+            1,
+            100
+          ]
+        ],
+        "total": 100,
+        "eta": 50,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2773",
+          "D2760",
+          "D2766"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 232,
+        "ms": 426,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 211
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2773",
+                1,
+                100
+              ]
+            ],
+            "total": 100,
+            "eta": 50
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 28,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:51+00:00",
+    "turns": [
+      {
+        "first_ms": 164,
+        "ms": 598,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 207
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 89
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "a vegetarian dinner without dairy under 350",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D2497",
+          "D2329",
+          "D1438"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 190,
+        "ms": 540,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 192
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 94
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2497",
+            1,
+            286
+          ]
+        ],
+        "total": 286,
+        "eta": 24,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2497",
+          "D2329",
+          "D1438"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 170,
+        "ms": 425,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 202
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2497",
+                1,
+                286
+              ]
+            ],
+            "total": 286,
+            "eta": 24
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 29,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:56+00:00",
+    "turns": [
+      {
+        "first_ms": 165,
+        "ms": 483,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 188
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chicken biryani for two",
+        "message": "I found no available match for chicken biryani with your current filters. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 30,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:08:59+00:00",
+    "turns": [
+      {
+        "first_ms": 138,
+        "ms": 564,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 205
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 84
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "jain food, gluten free",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D2238",
+          "D0744",
+          "D0740"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 147,
+        "ms": 517,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 199
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 89
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2238",
+            1,
+            341
+          ]
+        ],
+        "total": 341,
+        "eta": 18,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2238",
+          "D0744",
+          "D0740"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 171,
+        "ms": 445,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 206
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2238",
+                1,
+                341
+              ]
+            ],
+            "total": 341,
+            "eta": 18
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 31,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:03+00:00",
+    "turns": [
+      {
+        "first_ms": 195,
+        "ms": 562,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 210
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chinese food, I am allergic to soy",
+        "message": "No eligible match for Chinese. Declared allergen conflict: soy. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 32,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:06+00:00",
+    "turns": [
+      {
+        "first_ms": 140,
+        "ms": 192,
+        "tools": [],
+        "calls": 0,
+        "language": [],
+        "text": "make it two",
+        "message": "Which dish would you like two of?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 33,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:09+00:00",
+    "turns": [
+      {
+        "first_ms": 154,
+        "ms": 533,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 208
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "egg fried rice please",
+        "message": "No eligible match for egg fried rice. Declared allergen conflict: egg. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 34,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:12+00:00",
+    "turns": [
+      {
+        "first_ms": 136,
+        "ms": 508,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 200
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "a dessert under 150",
+        "message": "I found no available match for Desserts with your current filters. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 35,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:15+00:00",
+    "turns": [
+      {
+        "first_ms": 145,
+        "ms": 591,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 212
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 97
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "a vegetarian dinner without dairy under 350",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D0723",
+          "D2205",
+          "D0701"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 204,
+        "ms": 495,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 198
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 97
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D0723",
+            1,
+            286
+          ]
+        ],
+        "total": 286,
+        "eta": 18,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D0723",
+          "D2205",
+          "D0701"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 137,
+        "ms": 415,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 223
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D0723",
+                1,
+                286
+              ]
+            ],
+            "total": 286,
+            "eta": 18
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 36,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:20+00:00",
+    "turns": [
+      {
+        "first_ms": 145,
+        "ms": 609,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 207
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 94
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chicken biryani for two",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D0893",
+          "D0277",
+          "D2697"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 171,
+        "ms": 538,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 215
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 94
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D0893",
+            2,
+            228
+          ]
+        ],
+        "total": 456,
+        "eta": 57,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D0893",
+          "D0277",
+          "D2697"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 143,
+        "ms": 414,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 210
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D0893",
+                2,
+                228
+              ]
+            ],
+            "total": 456,
+            "eta": 57
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 37,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:24+00:00",
+    "turns": [
+      {
+        "first_ms": 150,
+        "ms": 583,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 206
+          },
+          {
+            "name": "get_menu",
+            "status": "done",
+            "ms": 93
+          }
+        ],
+        "calls": 2,
+        "language": [
+          "catalogue"
+        ],
+        "text": "jain food, gluten free",
+        "message": "Here are matching options. Which one would you like?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [
+          "D2106",
+          "D2556",
+          "D0769"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 277,
+        "ms": 629,
+        "tools": [
+          {
+            "name": "add_to_cart",
+            "status": "done",
+            "ms": 190
+          },
+          {
+            "name": "preview_order",
+            "status": "done",
+            "ms": 100
+          }
+        ],
+        "calls": 2,
+        "language": [],
+        "text": "add the first one",
+        "message": "Review the exact cart before confirming.",
+        "cart": [
+          [
+            "D2106",
+            1,
+            341
+          ]
+        ],
+        "total": 341,
+        "eta": 22,
+        "preview": true,
+        "second": false,
+        "choices": [
+          "D2106",
+          "D2556",
+          "D0769"
+        ],
+        "orders": []
+      },
+      {
+        "first_ms": 232,
+        "ms": 412,
+        "tools": [
+          {
+            "name": "place_order",
+            "status": "done",
+            "ms": 201
+          }
+        ],
+        "calls": 1,
+        "language": [],
+        "text": "yes",
+        "message": "Order placed.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": [
+          {
+            "items": [
+              [
+                "D2106",
+                1,
+                341
+              ]
+            ],
+            "total": 341,
+            "eta": 22
+          }
+        ]
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 38,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:29+00:00",
+    "turns": [
+      {
+        "first_ms": 166,
+        "ms": 519,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 195
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "chinese food, I am allergic to soy",
+        "message": "No eligible match for Chinese. Declared allergen conflict: soy. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 39,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:32+00:00",
+    "turns": [
+      {
+        "first_ms": 135,
+        "ms": 191,
+        "tools": [],
+        "calls": 0,
+        "language": [],
+        "text": "make it two",
+        "message": "Which dish would you like two of?",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  },
+  {
+    "id": 40,
+    "release": "b640fa7",
+    "origin": "https://twiggy-genie-red-chi.vercel.app",
+    "utc": "2026-12-26T05:09:35+00:00",
+    "turns": [
+      {
+        "first_ms": 162,
+        "ms": 541,
+        "tools": [
+          {
+            "name": "search_restaurants",
+            "status": "done",
+            "ms": 209
+          }
+        ],
+        "calls": 1,
+        "language": [
+          "catalogue"
+        ],
+        "text": "egg fried rice please",
+        "message": "I found no available match for egg fried rice with your current filters. Say “Show alternatives” to explore other dishes with your restrictions.",
+        "cart": [],
+        "total": 0,
+        "eta": 0,
+        "preview": false,
+        "second": false,
+        "choices": [],
+        "orders": []
+      }
+    ],
+    "usage": []
+  }
+]

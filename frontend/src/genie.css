@@ -570,6 +570,8 @@ button.actionRow:hover {
   flex-shrink: 0;
 }
 .tasteLine span:last-child {
+  white-space: nowrap;
+  flex: none;
   color: var(--rust);
   margin-left: 6px;
   text-decoration: underline;

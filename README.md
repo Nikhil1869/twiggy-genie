@@ -4,6 +4,32 @@
 
 Twiggy Genie is a simulated ordering demo with eight authenticated MCP tools, streaming chat, a live cart and order tracking. Use only synthetic demo data. No money changes hands. Production uses Groq Free with openai/gpt-oss-20b for natural English and Hinglish requests. Explicit confirmations, quantity controls and direct tools work without inference.
 
+## Latest verification · Slice 4
+
+[Full comparison](evals/slice4.md) · [JSON](evals/slice4-results.json) · [15-minute walkthrough](docs/walkthrough.md) · [25 interview questions](docs/interview.md) · [Three-line description](docs/submission.txt)
+
+**32 of 40 live tasks passed (80%), up from 26 (65%).** All 26 original passes held. Six incorrect proposals became passes and three became no-matches. Eight tasks still earned no credit. The rerun observed zero wrong matches and zero diet, declared-allergen, budget or approval violations. These are 13 repeated public request families. No private judge results are available.
+
+| Full production run | Original | Slice 4 |
+|---|---:|---:|
+| Successful tasks | 26/40 | 32/40 |
+| Mean MCP calls | 3.375 | 2.675 |
+| Median / p95 agent time | 1,764 / 2,224 ms | 884.5 / 1,916 ms |
+| Groq requests / tokens | 35 / 37,372 | 4 / 4,266 |
+| Estimated incremental cost | ₹0 | ₹0 |
+
+The new run used local catalogue parsing on 31 first turns and direct clarification on five. Four used real Groq inference. Each placement required a scripted approval of a server preview. The lower latency reflects a different mix of routes and one measurement window. The free plans supplied no per-run invoice. All 94 local tests passed, including the 76 pre-existing tests.
+
+Try “Remember I prefer South Indian food” or “Set my spice level to 3”. Check the draft, save and reload. “Forget my taste preferences” clears only the cuisine and spice draft. Try “Mujhe masala dosa dikhao”, “pehla wala add karo”, “do kar do” and “haan” after reviewing the total. If a request conflicts with an exclusion, “aur dikhao” explicitly requests alternatives while retaining restrictions. [Mobile checkout](docs/slice4-mobile.png) and [desktop checkout](docs/slice4-desktop.png) show the expandable estimate.
+
+Run the following from the repository root to regenerate the comparison offline. It verifies that the original evidence reproduces the original grades before writing the separate Slice 4 files.
+
+```text
+python -X utf8 -m evals.slice4 <original-v1.zip>
+```
+
+For a new measurement use the live collection instructions below with an unused output path. In a separate checkout put the fresh file at evals/slice4-live.json before comparing. The default reserve is 15 requests. Slice 4 used `--reserve 10` with a 75-request rolling app limit. This never increases the server limit. Run `python -X utf8 -m scripts.context_smoke <origin>` for the separate allergy, memory and Hinglish checks.
+
 ## Slice 3 evaluation
 
 The [verification report](evals/report.md) and [machine-readable results](evals/results.json) cover all 40 official cases across 13 request families. The first production run completed 40/40 interactions and passed 26/40 (65%). Nine cases violated a restaurant or category constraint. Five lacked the requested outcome or trigger. No recorded case violated diet, declared allergens, budget or approval requirements.
