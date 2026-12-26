@@ -2,6 +2,7 @@
 .venv
 .env*
 tests
+evals
 scripts
 data
 *.zip

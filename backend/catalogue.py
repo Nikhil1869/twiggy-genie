@@ -1,6 +1,7 @@
 """Shared, read-only commerce queries. Prices in v1 are whole rupees."""
 
 import math
+import re
 from collections import defaultdict
 
 from sqlalchemy import func, select
@@ -8,6 +9,40 @@ from sqlalchemy import func, select
 from backend.constraints import combine, conflict, effective, over_budget
 from backend.database import checkouts, database, dishes, restaurants
 from backend.schemas import Dish, Matches, Menu, Restaurant, Results, Suggestion
+
+
+def requested_scope(text, query):
+    """Preserve explicit store and category constraints even if interpretation lost them."""
+    source = " ".join(text.casefold().split())
+    store = re.search(
+        r"\bfrom\s+(?:the\s+)?([^,;.!?]+?)(?=\s+(?:under|below|for|with|without|please|and)\b|[,;.!?]|$)",
+        source,
+    )
+    selected = (query or "").casefold().strip()
+    with database().connect() as conn:
+        categories = conn.scalars(select(restaurants.c.cuisine).distinct()).all()
+    filters = {}
+    if store:
+        name = store[1].strip()
+        filters["store"] = name
+        # Store names can contain food words. Match cuisine only outside the name.
+        source = source[: store.start()] + source[store.end() :]
+        if selected == name or selected in name:
+            query = None
+    for category in sorted(categories, key=len, reverse=True):
+        stem = category.casefold().removesuffix("s")
+        if re.search(r"\b" + re.escape(stem) + r"s?\b", source):
+            filters["cuisine"] = category
+            if selected in {
+                stem,
+                category.casefold(),
+                stem + " food",
+                stem + " cuisine",
+            }:
+                query = None
+            break
+    filters["query"] = query
+    return filters
 
 
 def location(conn, profile):

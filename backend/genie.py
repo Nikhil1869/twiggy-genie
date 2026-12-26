@@ -18,7 +18,7 @@ from mcp.client.oauth import BearerAuth
 from pydantic import Field
 from starlette.concurrency import run_in_threadpool as work
 
-from backend import auth, commerce, interpreter, orders, site
+from backend import auth, catalogue, commerce, interpreter, orders, site
 from backend.schemas import Input
 
 router = APIRouter(prefix="/api")
@@ -544,8 +544,34 @@ async def turn(uid, req, client, emit):
             elif cart.items:
                 search["restaurant_id"] = cart.items[0].restaurant_id
         elif action in ("search", "prepare_cart"):
+            scope = await work(catalogue.requested_scope, text, selection)
+            store = scope.pop("store", None)
+            if store:
+                selector = (
+                    {"restaurant_id": store.upper()}
+                    if re.fullmatch(r"r\d{3}", store)
+                    else {"query": store}
+                )
+                matches = await call("search_restaurants", **selector)
+                exact = [
+                    s
+                    for s in matches["restaurants"]
+                    if store in (s["name"].casefold(), s["id"].casefold())
+                ]
+                if len(exact) != 1:
+                    await work(
+                        modify,
+                        uid,
+                        v,
+                        choices=[],
+                        references=[],
+                        excluded=None,
+                        last_query=None,
+                    )
+                    return "I couldn’t find that exact open restaurant in your city. Which restaurant should I try instead?"
+                scope["restaurant_id"] = exact[0]["id"]
             search = {
-                "query": selection,
+                **scope,
                 "quantity": qty,
                 "min_spice": parsed.min_spice,
             }
