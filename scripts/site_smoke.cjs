@@ -63,12 +63,19 @@ const assert = require("node:assert/strict");
         assert.equal(await page.getByLabel("City").inputValue(), "Bengaluru");
         assert.equal((await profile()).city, "Hyderabad");
         await page.getByLabel("Default budget").fill("600");
+        await page.getByLabel("Favourite cuisine").selectOption("South Indian");
+        await page.getByLabel("Preferred spice").selectOption("4");
         await page.getByLabel("Address").fill("Test lane 3");
         await button("peanut").click();
         await snap("profile");
         await button("Save preferences").click();
         await page.getByText(/Saved your preferences/).waitFor();
         assert.equal((await profile()).city, "Bengaluru");
+        await page.reload();
+        await ask.waitFor();
+        await page.getByText(/South Indian · Spice 4/).waitFor();
+        assert.equal((await profile()).preferred_spice, 4);
+        await snap("start");
         await click("Profile");
         assert.equal(
           await page.getByLabel("Address").inputValue(),
@@ -105,6 +112,14 @@ const assert = require("node:assert/strict");
           .last()
           .waitFor();
         await snap("checkout");
+        await button(/How we estimated/).click();
+        await page.getByText(/12 min prep/).waitFor();
+        assert(
+          await page.evaluate(
+            () => document.documentElement.scrollWidth <= window.innerWidth,
+          ),
+        );
+        await button(/How we estimated/).click();
         await click(/Confirm order · ₹544/);
         await say("show my orders");
         await snap("history");

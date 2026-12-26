@@ -32,7 +32,7 @@ def query(sql, params=()):
         return db.execute(sql, params).fetchall()
 
 
-def pace():
+def pace(reserve=15):
     while True:
         daily, tokens, minute, recent, cooldown = query("""
         SELECT count(*),coalesce(sum(tokens),0),
@@ -40,8 +40,8 @@ def pace():
          coalesce(sum(tokens) filter(where started_at > now()-interval '61 seconds'),0),
          max(coalesce((details->>'retry_after')::int,0)-extract(epoch from now()-started_at))
         FROM model_usage WHERE started_at>now()-interval '1 day'""")[0]
-        # Leave 15 app calls and 45k tokens unused, including the in-flight reservation.
-        if daily >= 60 or tokens + 3002 > 105000:
+        # Enforce a walkthrough reserve even without provider response headers.
+        if daily >= 75 - reserve or tokens + 3002 > 105000:
             raise SystemExit(
                 "Stopped at walkthrough reserve. Resume after usage ages out."
             )
@@ -155,6 +155,9 @@ def main():
     p.add_argument("--release", required=True)
     p.add_argument("--out", type=Path, default=Path("evals/live.json"))
     p.add_argument("--ids", type=int, nargs="+")
+    p.add_argument(
+        "--reserve", type=int, choices=range(10, 75), default=15, metavar="N"
+    )
     args = p.parse_args()
     cases = fixtures(args.archive)["intents"]
     runs = json.loads(args.out.read_text(encoding="utf8")) if args.out.exists() else []
@@ -163,7 +166,7 @@ def main():
             x["id"] == case["id"] for x in runs
         ):
             continue
-        pace()
+        pace(args.reserve)
         record = {
             "id": case["id"],
             "release": args.release,

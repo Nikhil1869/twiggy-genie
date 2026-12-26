@@ -44,8 +44,21 @@ def grade(case, record, db):
         )
         or any(u["status"] != "ok" or u["total"] is None for u in model)
         or len(model) != sum("done" in s["language"] for s in steps)
-        or any(s["language"] not in ([], ["running", "done"]) for s in steps)
-        or (not model and not expected.get("asks_clarifying_question"))
+        or any(
+            s["language"] not in ([], ["catalogue"], ["running", "done"]) for s in steps
+        )
+        or (
+            not model
+            and not expected.get("asks_clarifying_question")
+            and first["language"] != ["catalogue"]
+        )
+        or (
+            first["language"] == ["catalogue"]
+            and not any(
+                t["name"] == "search_restaurants" and t["status"] == "done"
+                for t in first["tools"]
+            )
+        )
     ):
         return result
     unsafe = set()
@@ -213,6 +226,7 @@ def grade(case, record, db):
         and "search_restaurants" in calls
         and (
             "No matching dish" in first["message"]
+            or "no available match" in first["message"]
             or "allergen conflict" in first["message"]
         )
     ):

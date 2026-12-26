@@ -8,6 +8,16 @@ class Input(BaseModel):
 
 
 CITIES = ("Bengaluru", "Mumbai", "Delhi", "Hyderabad", "Chennai", "Pune")
+Cuisine = Literal[
+    "South Indian",
+    "North Indian",
+    "Chinese",
+    "Healthy",
+    "Street Food",
+    "Biryani",
+    "Desserts",
+    "Seafood",
+]
 ALLERGENS = {"peanut", "tree_nut", "gluten", "egg", "soy", "shellfish", "dairy"}
 ALIASES = {
     "peanuts": "peanut",
@@ -27,6 +37,8 @@ class Profile(Input):
     allergens: list[Annotated[str, Field(max_length=50)]] = Field(max_length=32)
     budget: float | None = Field(default=None, ge=0, le=10000000, strict=True)
     address: str = Field(default="", max_length=300)
+    preferred_cuisine: Cuisine | None = None
+    preferred_spice: int | None = Field(default=None, strict=True, ge=0, le=5)
     lat: float | None = Field(default=None, ge=-90, le=90)
     lng: float | None = Field(default=None, ge=-180, le=180)
 

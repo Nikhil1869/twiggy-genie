@@ -165,7 +165,20 @@ def search(
                 (excluded if reason else suggestions).append(option)
     result = [summarize(rows[k], minutes[k], v) for k, v in matches.items()]
     if user:
-        suggestions.sort(key=lambda x: (-x.rating, x.eta_minutes, x.price, x.id))
+        preferred = profile.get("preferred_cuisine")
+        spice = profile.get("preferred_spice")
+        suggestions.sort(
+            key=lambda x: (
+                bool(preferred and rows[x.restaurant_id]["cuisine"] != preferred),
+                abs(x.spice_level - spice)
+                if spice is not None and min_spice is None and max_spice is None
+                else 0,
+                -x.rating,
+                x.eta_minutes,
+                x.price,
+                x.id,
+            )
+        )
         excluded.sort(
             key=lambda x: ("allergen" not in x.reason, x.travel_minutes, x.price, x.id)
         )

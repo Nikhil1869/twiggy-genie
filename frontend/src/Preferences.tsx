@@ -17,6 +17,8 @@ export const empty = {
   address: "",
   lat: null as number | null,
   lng: null as number | null,
+  preferred_cuisine: null as string | null,
+  preferred_spice: null as number | null,
 };
 export type Profile = typeof empty;
 export async function request(path: string, method = "GET", data?: unknown) {
@@ -130,6 +132,58 @@ export function Preferences({
             </Button>
           ))}
         </div>
+      </fieldset>
+      <fieldset className="taste">
+        <legend>Taste preferences</legend>
+        <div className="pair">
+          <label>
+            Favourite cuisine
+            <select
+              value={p.preferred_cuisine ?? ""}
+              onChange={(e) =>
+                change({ ...p, preferred_cuisine: e.target.value || null })
+              }
+            >
+              <option value="">No preference</option>
+              {[
+                "Biryani",
+                "Chinese",
+                "Desserts",
+                "Healthy",
+                "North Indian",
+                "Seafood",
+                "South Indian",
+                "Street Food",
+              ].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Preferred spice
+            <select
+              value={p.preferred_spice ?? ""}
+              onChange={(e) =>
+                change({
+                  ...p,
+                  preferred_spice:
+                    e.target.value === "" ? null : Number(e.target.value),
+                })
+              }
+            >
+              <option value="">Any spice</option>
+              {[0, 1, 2, 3, 4, 5].map((s) => (
+                <option value={s} key={s}>
+                  {s} / 5
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <p>
+          Ranks eligible dishes first. You can edit or clear these preferences
+          anytime.
+        </p>
       </fieldset>
     </>
   );

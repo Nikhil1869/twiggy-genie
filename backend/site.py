@@ -1,8 +1,9 @@
 """Local commands that need verified account data, selection or a review card."""
 
 import re
+from typing import get_args
 
-from backend.schemas import CITIES, Profile
+from backend.schemas import CITIES, Cuisine, Profile
 
 VIEWS = frozenset({"help", "profile", "history", "browse", "view", "track"})
 
@@ -160,6 +161,34 @@ def command(text):
         return "browse", {"query": match[1]}
     if re.search(r"\b(?:password|otp|passcode|api key)\b", s):
         return "private", {}
+    if s in {
+        "what do you remember",
+        "my preferences",
+        "meri pasand",
+        "remember my preferences",
+    }:
+        return "profile", {}
+    if s in {
+        "forget my taste preferences",
+        "forget my preferences",
+        "reset taste preferences",
+    }:
+        return "profile", {"preferred_spice": None, "preferred_cuisine": None}
+    taste = re.fullmatch(
+        r"(?:remember (?:that )?i (?:like|prefer)|i prefer|(?:set|change) my favourite cuisine to|mera favourite cuisine) (.+)",
+        s,
+    )
+    if taste:
+        value = taste[1].removesuffix(" food").removesuffix(" hai").title()
+        if value in get_args(Cuisine):
+            return "profile", {"preferred_cuisine": value}
+        return "profile", {}
+    spice = re.fullmatch(
+        r"(?:remember |set |change )?(?:my )?(?:preferred )?spice(?: level)? (?:to )?([0-5])(?:/5)?",
+        s,
+    )
+    if spice:
+        return "profile", {"preferred_spice": int(spice[1])}
     if (
         s
         in {
@@ -219,6 +248,12 @@ def cart_command(text, cart, choices):
     """Resolve IDs or unique visible references. Never guess between two lines."""
     s = " ".join(text.lower().split()).strip(" .!?।")
     s = re.sub(r"^(?:please |can you |could you )", "", s)
+    hindi_pick = re.fullmatch(
+        r"(pehla|pehle|doosra|dusra|teesra)(?: wala)? (?:add|order) (?:karo|kar do)", s
+    )
+    if hindi_pick:
+        ordinal = {"pehla": 1, "pehle": 1, "doosra": 2, "dusra": 2, "teesra": 3}
+        s = f"add option {ordinal[hindi_pick[1]]}"
     direct = re.fullmatch(
         r"(?:add|order|get me) (?:(\d{1,3})\s*(?:x\s*)?)?(d\d{4})(?: x?(\d{1,3}))?(?: to (?:my |the )?cart)?",
         s,
@@ -237,7 +272,11 @@ def cart_command(text, cart, choices):
         index = {"first": 0, "second": 1, "third": 2, "1": 0, "2": 1, "3": 2}[pick[1]]
         if index >= len(choices):
             return {}
-        return {"operation": "add", "dish_id": choices[index]["id"], "quantity": 1}
+        return {
+            "operation": "add",
+            "dish_id": choices[index]["id"],
+            "quantity": choices[index].get("quantity", 1),
+        }
     remove = re.fullmatch(
         r"(?:remove|delete|drop) (?:the )?(.+?)(?: from (?:my |the )?cart)?", s
     )

@@ -18,7 +18,8 @@ from mcp.client.oauth import BearerAuth
 from pydantic import Field
 from starlette.concurrency import run_in_threadpool as work
 
-from backend import auth, catalogue, commerce, interpreter, orders, site
+from backend import auth, catalogue, commerce, interpreter, language, orders, site
+from backend.constraints import effective
 from backend.schemas import Input
 
 router = APIRouter(prefix="/api")
@@ -154,6 +155,8 @@ def read(uid, private=False):
             "profile_revision": user["revision"],
             "preview": preview,
             "choices": state.get("choices", []),
+            "choice_quantity": (state.get("last_query") or {}).get("quantity", 1),
+            "avoiding": effective(user, state).allergens,
             "excluded": state.get("excluded"),
             "chat_enabled": bool(interpreter.configure()),
             "latest": state.get("last_order"),
@@ -463,6 +466,10 @@ async def turn(uid, req, client, emit):
             r"(?:increase|raise|change|set) (?:my |the )?budget to (?:₹|rs\.? ?)?(\d{1,7})(?: for this order)?",
             normalized,
         )
+        raise_cap = raise_cap or re.fullmatch(
+            r"(?:mera )?budget (?:₹|rs\.? ?)?(\d{1,7})(?: rupaye)? (?:kar do|kardo|rakho)",
+            normalized,
+        )
         if raise_cap:
             amount = int(raise_cap[1])
             v = await work(modify, uid, v, approved_budget=amount, pause=True)
@@ -481,14 +488,33 @@ async def turn(uid, req, client, emit):
             if not line:
                 return "Which dish would you like two of?"
             edit = {"operation": "set", "dish_id": line.id, "quantity": 2}
-        elif normalized in {"make it milder", "less spicy", "kam teekha"}:
+        elif normalized in {
+            "make it milder",
+            "less spicy",
+            "kam teekha",
+            "kam teekha kar do",
+            "thoda kam spicy",
+        }:
             action = "milder"
-        elif normalized in {"show alternatives", "alternatives"}:
+        elif normalized in {
+            "show alternatives",
+            "alternatives",
+            "what else",
+            "anything else",
+            "aur dikhao",
+            "kuch aur dikhao",
+            "dusra dikhao",
+            "other options",
+            "show other options",
+        }:
             action = "alternatives"
         elif not text:
             return "What would you like to eat?"
         else:
-            if interpreter.configure():
+            parsed = await work(language.parse, text)
+            if parsed:
+                emit("language", status="catalogue")
+            elif interpreter.configure():
                 emit("language", status="running")
                 parsed = await work(
                     interpreter.interpret,
@@ -526,6 +552,7 @@ async def turn(uid, req, client, emit):
                 edit = {"operation": "set", "dish_id": line.id, "quantity": qty}
 
     if not edit:
+        broadened = False
         if action == "milder":
             line = clarify_line(cart, selection)
             if not line:
@@ -539,6 +566,16 @@ async def turn(uid, req, client, emit):
             }
         elif action == "alternatives":
             search = dict(state.get("last_query") or {})
+            if (
+                not state.get("choices")
+                and search
+                and (search.get("cuisine") or search.get("query"))
+            ):
+                # Only the user's explicit request to explore alternatives can loosen
+                # a dish/category. Keep store, quantity, diet, allergy, ETA and spend.
+                search.pop("cuisine", None)
+                search.pop("query", None)
+                broadened = True
             if len(cart.items) == 1:
                 search["quantity"] = cart.items[0].quantity
             elif cart.items:
@@ -580,13 +617,19 @@ async def turn(uid, req, client, emit):
         data = await call("search_restaurants", **search)
         options = data["suggestions"]
         if action == "alternatives":
-            options = [d for d in options if d["id"] not in {x.id for x in cart.items}]
+            skip = {x.id for x in cart.items} | {
+                d["id"] for d in state.get("choices", [])
+            }
+            options = [d for d in options if d["id"] not in skip]
         await work(
             modify,
             uid,
             v,
             choices=options[:3],
-            references=[{"id": d["id"]} for d in options[:3]],
+            references=[
+                {"id": d["id"], "quantity": search.get("quantity", 1)}
+                for d in options[:3]
+            ],
             excluded=data["excluded"],
             last_query=search,
         )
@@ -596,13 +639,25 @@ async def turn(uid, req, client, emit):
                 if data["excluded"]
                 else "No matching dish in the current catalogue."
             )
-            return f"{reason} Would you like another dish or cuisine?"
+            subject = search.get("query") or search.get("cuisine")
+            if subject and data["excluded"] and not options:
+                reason = f"No eligible match for {subject}. {reason}"
+            elif subject:
+                reason = f"I found no available match for {subject} with your current filters."
+            if action == "alternatives" and data["suggestions"]:
+                reason = "There are no more matches in this selection."
+            return f"{reason} Say “Show alternatives” to explore other dishes with your restrictions."
         best = options[0]
         menu = await call("get_menu", restaurant_id=best["restaurant_id"])
         if not any(x["id"] == best["id"] for x in menu["dishes"]):
             return "The menu changed. Please search again."
         if action in ("search", "alternatives"):
-            return "Here are matching options. Which one would you like?"
+            prefix = (
+                "These are different dishes that keep your restrictions."
+                if broadened
+                else "Here are matching options."
+            )
+            return f"{prefix} Which one would you like?"
         if action == "milder":
             edit = {
                 "operation": "replace",

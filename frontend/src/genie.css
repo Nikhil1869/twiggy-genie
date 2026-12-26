@@ -544,3 +544,131 @@ button.actionRow:hover {
     font-size: 18px;
   }
 }
+.tasteLine,
+.reviewHead,
+.reviewHead span,
+.dishStats,
+.dishStats span,
+.breakdown .link,
+.preview .charge b {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.tasteLine {
+  width: fit-content;
+  max-width: 100%;
+  background: #f2f6ec;
+  border: 1px solid #dae4d0;
+  padding: 10px 13px;
+  border-radius: 12px;
+  text-align: left;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.tasteLine svg {
+  flex-shrink: 0;
+}
+.tasteLine span:last-child {
+  color: var(--rust);
+  margin-left: 6px;
+  text-decoration: underline;
+}
+.taste {
+  margin-top: 14px;
+}
+.taste p {
+  font-size: 13px;
+  line-height: 1.45;
+  margin-top: 6px;
+  color: #53665b;
+}
+.reviewHead {
+  font: 24px Georgia;
+  justify-content: space-between;
+}
+.reviewHead span {
+  font: 600 12px system-ui;
+  border-radius: 20px;
+  background: #eaf5e6;
+  padding: 6px 10px;
+}
+.dishStats {
+  margin: 7px 0 0;
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 14px;
+}
+.dishStats span {
+  gap: 4px;
+}
+.dishStats svg,
+.preview .changes {
+  color: var(--rust);
+}
+.preview .review {
+  padding: 3px 0 5px;
+  margin: 10px 0 6px;
+}
+.preview .fit {
+  color: #36534a;
+  font-size: 13px;
+}
+.breakdown {
+  margin-top: 6px;
+}
+.breakdown .link {
+  font-size: 13px;
+  padding: 4px 0;
+  font-weight: 600;
+}
+.breakdown .link[data-panel-open] svg:last-child {
+  transform: rotate(180deg);
+}
+.preview .charge {
+  margin: 8px 0 4px;
+  padding-top: 10px;
+}
+.preview .charge b {
+  font-size: 22px;
+}
+.card.preview {
+  border-color: #d3e0d0;
+  box-shadow: 0 4px 20px #103f3310;
+}
+.card.choice {
+  border-left: 3px solid #e4a578;
+}
+.trace div:has(b) {
+  margin: 5px 0;
+  border-radius: 0 8px 8px 0;
+  background: #faf5ed;
+}
+@media (max-width: 780px) {
+  .card.preview {
+    padding: 14px;
+  }
+  .reviewHead {
+    font-size: 20px;
+  }
+  .preview p {
+    font-size: 13px;
+  }
+  .greeting {
+    padding-top: 12px;
+  }
+  .tasteLine {
+    font-size: 12px;
+  }
+  .reviewHead span {
+    font-size: 11px;
+  }
+  .dishStats {
+    gap: 10px;
+    font-size: 12px;
+  }
+  .preview .why {
+    margin: 6px 0;
+    padding: 7px 10px;
+  }
+}

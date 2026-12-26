@@ -1,7 +1,13 @@
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@base-ui/react/button";
 import { Dialog } from "@base-ui/react/dialog";
+import { Collapsible } from "@base-ui/react/collapsible";
 import {
+  ShieldCheck,
+  SlidersHorizontal,
+  ChevronDown,
+  Wallet,
+  Flame,
   ArrowUp,
   MapPin,
   LogOut,
@@ -77,6 +83,8 @@ type State = {
   cart: Cart;
   chat_enabled: boolean;
   choices: Dish[];
+  choice_quantity: number;
+  avoiding: string[];
   excluded: Dish | null;
   latest: string | null;
   preview: null | {
@@ -509,18 +517,25 @@ export function Genie({
               ...r,
               chat: e.chat === true,
               language:
-                e.status === "basic"
-                  ? "Basic search"
-                  : e.status === "done"
-                    ? e.chat
-                      ? "Groq · chat"
-                      : "Groq · interpreted"
-                    : "Groq · reading…",
+                e.status === "catalogue"
+                  ? "Catalogue · matched locally"
+                  : e.status === "basic"
+                    ? "Basic search"
+                    : e.status === "done"
+                      ? e.chat
+                        ? "Groq · chat"
+                        : "Groq · interpreted"
+                      : "Groq · reading…",
             }));
           if (e.type === "tool")
             change((r) => ({
               ...r,
-              trace: [...r.trace.filter((t) => t.name !== e.name), e],
+              trace: [
+                ...r.trace.filter(
+                  (t) => !(t.name === e.name && t.status === "running"),
+                ),
+                e,
+              ],
             }));
           if (e.type === "order") {
             receivedOrder = true;
@@ -701,6 +716,31 @@ export function Genie({
                     ? "I can find food, update your profile and track orders right here."
                     : "Tell me your budget, diet and how soon you need it."}
                 </p>
+                <Button
+                  className="tasteLine"
+                  disabled={busy}
+                  onClick={() => send("My preferences", { action: "profile" })}
+                >
+                  <SlidersHorizontal size={16} />
+                  <span>
+                    {[
+                      profile.diet,
+                      profile.preferred_cuisine,
+                      profile.preferred_spice != null
+                        ? "Spice " + profile.preferred_spice + "/5"
+                        : null,
+                      profile.budget != null
+                        ? "₹" + profile.budget + " max"
+                        : null,
+                      profile.allergens.length
+                        ? "Avoid " + profile.allergens.map(display).join(", ")
+                        : null,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                  <span>Edit</span>
+                </Button>
                 <div className="ideas">
                   {photos.map(([name]) => (
                     <Button
@@ -714,17 +754,19 @@ export function Genie({
                   ))}
                 </div>
                 <div className="quick">
-                  {["Spicy veg under ₹300", "Find paneer", "Jain food"].map(
-                    (text) => (
-                      <Button
-                        key={text}
-                        disabled={busy}
-                        onClick={() => send(text)}
-                      >
-                        {text}
-                      </Button>
-                    ),
-                  )}
+                  {[
+                    "Spicy veg under ₹300",
+                    "Mujhe dosa dikhao",
+                    "Jain food",
+                  ].map((text) => (
+                    <Button
+                      key={text}
+                      disabled={busy}
+                      onClick={() => send(text)}
+                    >
+                      {text}
+                    </Button>
+                  ))}
                 </div>
               </div>
             )}
@@ -739,8 +781,8 @@ export function Genie({
                       {r.trace.length === 1 ? "call" : "calls"} ·{" "}
                       {r.trace.map((t) => t.name).join(" → ")}
                     </summary>
-                    {r.trace.map((t) => (
-                      <div key={t.name}>
+                    {r.trace.map((t, i) => (
+                      <div key={i}>
                         <b>{t.name}</b> · {t.status}
                         {t.ms !== undefined ? " · " + t.ms + " ms" : ""}
                         <p>{t.message}</p>
@@ -782,7 +824,9 @@ export function Genie({
               !rows.at(-1)?.chat &&
               (!cart.items.length ||
                 (!preview &&
-                  rows.at(-1)?.answer.includes("matching options"))) && (
+                  rows
+                    .at(-1)
+                    ?.answer.includes("Which one would you like?"))) && (
                 <div className="choices">
                   {choices
                     .filter((d) => !cart.items.some((i) => i.id === d.id))
@@ -823,6 +867,7 @@ export function Genie({
                                 send((swap ? "Swap for " : "Add ") + d.name, {
                                   action: swap ? "replace" : "add",
                                   dish_id: d.id,
+                                  quantity: ws.choice_quantity,
                                 })
                               }
                             >
@@ -831,7 +876,12 @@ export function Genie({
                                   cart.items[0].id +
                                   " · ₹" +
                                   cart.items[0].quantity * d.price
-                                : "Add · ₹" + d.price}
+                                : "Add " +
+                                  (ws.choice_quantity > 1
+                                    ? ws.choice_quantity + " × "
+                                    : "") +
+                                  "· ₹" +
+                                  d.price * ws.choice_quantity}
                             </Button>
                           </div>
                           <p>
@@ -845,11 +895,16 @@ export function Genie({
               )}
             {!busy && !panel && !showTracked && cart.items.length > 0 && (
               <article className="card preview">
-                <small>
+                <div className="reviewHead">
                   {preview
                     ? "Why this order?"
                     : "Current cart · checkout paused"}
-                </small>
+                  {preview && (
+                    <span>
+                      <ShieldCheck size={15} /> Checked
+                    </span>
+                  )}
+                </div>
                 <div className="split deliveryCheck">
                   <p>
                     <MapPin size={15} /> {city}
@@ -873,24 +928,37 @@ export function Genie({
                       {d.quantity} × {d.name} · ₹{d.subtotal}
                     </strong>
                     <p>
-                      {d.restaurant_name} · {d.id} · Spice {d.spice_level}/5
+                      {d.restaurant_name} · {d.id} · ₹{d.price} each
                     </p>
                     <p>
                       {d.veg_type} · Declared allergens ·{" "}
                       {d.allergens.join(", ") || "None listed"}
                     </p>
-                    <p>
-                      Estimated {d.eta_minutes} min · {d.prep_minutes} prep +{" "}
-                      {d.travel_minutes} travel
-                    </p>
+                    <div className="dishStats">
+                      <span>
+                        <Clock3 size={14} />
+                        {d.eta_minutes} min est.
+                      </span>
+                      <span>
+                        <Flame size={14} />
+                        Spice {d.spice_level}/5
+                      </span>
+                      <span>
+                        <Star size={14} />
+                        {d.rating}
+                      </span>
+                    </div>
                   </div>
                 ))}
-                <p>
-                  {cart.issue || "Matches " + cart.diet + " diet"} ·{" "}
-                  {cart.location_basis === "city_mean"
-                    ? "City estimate"
-                    : "Address coordinates"}{" "}
-                  · Cross-contact unknown
+                <p className="fit">
+                  {cart.issue ||
+                    "Matches " +
+                      cart.diet +
+                      " diet" +
+                      (ws.avoiding.length
+                        ? " · Avoiding " + ws.avoiding.map(display).join(", ")
+                        : "")}
+                  . Cross-contact unknown.
                 </p>
                 {excluded && (
                   <p className="why">
@@ -898,9 +966,35 @@ export function Genie({
                     {excluded.reason}
                   </p>
                 )}
-                {preview && <p>{preview.changes.join(" · ")}</p>}
+                {preview && (
+                  <p className="changes">{preview.changes.join(" · ")}</p>
+                )}
+                <Collapsible.Root className="breakdown">
+                  <Collapsible.Trigger className="link">
+                    <Clock3 size={15} />
+                    How we estimated {cart.eta_minutes} min
+                    <ChevronDown size={15} />
+                  </Collapsible.Trigger>
+                  <Collapsible.Panel>
+                    {cart.items.map((d) => (
+                      <p key={d.id}>
+                        {d.id} · {d.prep_minutes} min prep + {d.travel_minutes}{" "}
+                        min travel
+                      </p>
+                    ))}
+                    <p>
+                      Longest prep plus travel at 20 km/h using{" "}
+                      {cart.location_basis === "city_mean"
+                        ? "the city centre estimate (average restaurant coordinates)"
+                        : "your saved coordinates"}
+                      . Actual delivery times may vary.
+                    </p>
+                  </Collapsible.Panel>
+                </Collapsible.Root>
                 <div className="split charge">
-                  <b>₹{cart.total}</b>
+                  <b>
+                    <Wallet size={17} /> ₹{cart.total}
+                  </b>
                   {cart.budget !== null &&
                     (cart.exclusive ? "Under " : "Up to ") + "₹" + cart.budget}
                 </div>
